@@ -121,3 +121,4 @@ table.cmp th[scope=row]{text-align:left}
 .chart .bar.best{fill:var(--ok);stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2}
 @keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
 @media (max-width:600px){.periods .btn{flex:1 1 45%}}
+.thumb{object-fit:cover;border-radius:8px;border:1px solid #ddd;background:#f4f4f4}

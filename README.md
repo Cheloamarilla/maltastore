@@ -38,6 +38,9 @@ y "sin costo" (no cuentan para la ganancia). Desde ahí, cargá el costo al ingr
 - Al **agregar unidades** a un modelo existente podés indicar el costo por unidad (opcional).
 - Al **vender**, cada prenda lleva su propio precio de venta (promos, precios diferenciales). Se guarda
   el precio de lista del momento y el costo promedio ponderado de esa variante.
+- Las **fotos de los modelos** se suben desde el panel (Modelos, por cada color; PNG, JPG o WEBP, hasta 5 MB).
+  Se guardan en `UPLOAD_DIR/products` y se muestran públicamente en el catálogo (`/media/products/...`).
+  Rige la misma advertencia que con los comprobantes: `UPLOAD_DIR` debe ser un disco persistente.
 - El **Panel** compara la ganancia a precio de lista contra la real y muestra el impacto de las promociones.
 
 ## Variables de entorno

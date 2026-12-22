@@ -6,21 +6,28 @@
 {% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
 <p><a href="/admin/modelos">← Volver a modelos</a></p>
 <section class="card">
-  <p class="muted">Los modelos no se borran: para sacarlo del catálogo, desmarcá «Publicado». Cambiar el precio no modifica ventas anteriores.</p>
-  <form method="post" action="/admin/modelos/{{ product.id }}" class="stack">
+  <p class="muted">Los modelos no se borran: para sacarlo del catálogo, desmarcá «Publicado». PNG, JPG o WEBP, hasta 5 MB por foto. Cambiar el precio no modifica ventas anteriores.</p>
+  <form method="post" action="/admin/modelos/{{ product.id }}" class="stack" enctype="multipart/form-data">
     {{ csrf_field(request) }}
     <label for="precio">Precio de lista (Gs)</label>
     <input id="precio" name="precio_lista" type="number" min="1" step="1" inputmode="numeric" value="{{ product.precio_lista }}" required>
     <label class="check"><input name="published" type="checkbox" value="1"{% if product.published %} checked{% endif %}> Publicado en el catálogo</label>
     <h2>Colores</h2>
     {% for c in colors %}
-    <label for="img-{{ c.id }}">Imagen de {{ c.color }}</label>
-    <input id="img-{{ c.id }}" name="imagen_{{ c.id }}" type="url" value="{{ c.image_url or '' }}" maxlength="500">
+    {% set local = c.image_url and c.image_url.startswith('/media/products/') %}
+    {% if c.image_url %}<img class="thumb" src="{{ c.image_url }}" alt="Foto actual de {{ c.color }}" width="96" height="96">{% endif %}
+    <label for="foto-{{ c.id }}">{{ 'Reemplazar foto de' if c.image_url else 'Subir foto de' }} {{ c.color }}</label>
+    <input id="foto-{{ c.id }}" name="foto_{{ c.id }}" type="file" accept="image/png,image/jpeg,image/webp">
+    <label for="img-{{ c.id }}">o URL de la imagen de {{ c.color }}</label>
+    <input id="img-{{ c.id }}" name="imagen_{{ c.id }}" type="url" value="{{ '' if local else (c.image_url or '') }}" maxlength="500">
+    {% if c.image_url %}<label class="check"><input name="quitar_{{ c.id }}" type="checkbox" value="1"> Quitar foto de {{ c.color }}</label>{% endif %}
     {% endfor %}
     <h2>Agregar color</h2>
     <label for="nc">Color nuevo</label>
     <input id="nc" name="nuevo_color" type="text" maxlength="64">
-    <label for="ni">Imagen del color nuevo</label>
+    <label for="nf">Foto del color nuevo</label>
+    <input id="nf" name="nuevo_foto" type="file" accept="image/png,image/jpeg,image/webp">
+    <label for="ni">o URL de la imagen del color nuevo</label>
     <input id="ni" name="nuevo_imagen" type="url" maxlength="500">
     <button class="btn" type="submit">Guardar cambios</button>
   </form>
