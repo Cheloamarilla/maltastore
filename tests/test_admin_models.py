@@ -174,7 +174,7 @@ def test_no_delete_route(client, admin, db, user):
 def test_nav_links(client, admin):
     body = client.get("/admin").text
     assert 'href="/admin/stock"' in body and 'href="/admin/modelos"' in body
-    assert 'href="/admin/ventas"' in body and "Panel <small>próximamente" in body
+    assert 'href="/admin/ventas"' in body and 'href="/admin/panel"' in body
 
 
 def test_nav_for_vendedor(client, make_user, login):

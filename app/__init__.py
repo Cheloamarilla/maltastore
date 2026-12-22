@@ -14,7 +14,7 @@ from starlette.middleware.sessions import SessionMiddleware
 def create_app(session_factory=None) -> FastAPI:
     from app import config, models  # noqa: F401  (register tables on Base.metadata)
     from app.db import Base, SessionLocal, engine, get_db
-    from app.routers import admin_auth, admin_models, admin_sales, admin_stock, admin_users, public
+    from app.routers import admin_auth, admin_models, admin_panel, admin_sales, admin_stock, admin_users, public
     from app.security import LoginRateLimiter
     from app.services.users import bootstrap_admin
     from app.web import render
@@ -90,6 +90,7 @@ def create_app(session_factory=None) -> FastAPI:
     for module in (admin_stock, admin_models):
         application.include_router(module.page_router)
         application.include_router(module.router)
+    application.include_router(admin_panel.page_router)
     for router in (admin_sales.page_router, admin_sales.router, admin_sales.admin_router):
         application.include_router(router)
     return application

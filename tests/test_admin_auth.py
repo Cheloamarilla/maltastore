@@ -215,7 +215,7 @@ def test_home_nav_by_role(app, make_user):
     a = TestClient(app, follow_redirects=False)
     do_login(a, "boss")
     ra = a.get("/admin")
-    assert 'href="/admin/usuarios"' in ra.text and "próximamente" in ra.text.lower()
+    assert 'href="/admin/usuarios"' in ra.text and 'href="/admin/panel"' in ra.text
     s = TestClient(app, follow_redirects=False)
     do_login(s, "sell")
     rs = s.get("/admin")

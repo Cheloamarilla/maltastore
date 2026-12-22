@@ -1,0 +1,137 @@
+{% extends "admin/base.html" %}
+{% block title %}Panel{% endblock %}
+{% block content %}
+{% set s = d.sales %}{% set p = d.profit %}{% set st = d.stock %}
+<div class="actions between">
+  <h1>Panel</h1>
+  <p class="muted" role="status">{{ period.label }}</p>
+</div>
+
+<section class="card" aria-labelledby="h-periodo">
+  <h2 id="h-periodo" class="sr">Período</h2>
+  <nav class="periods" aria-label="Período">
+    {% for pkey, plabel in periods.items() %}
+    <a class="btn ghost" href="/admin/panel?periodo={{ pkey }}"{% if period.key == pkey %} aria-current="true"{% endif %}>{{ plabel }}</a>
+    {% endfor %}
+  </nav>
+  <form method="get" action="/admin/panel" class="filters">
+    <div class="field"><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="{{ desde }}"></div>
+    <div class="field"><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ hasta }}"></div>
+    <button class="btn" type="submit">Ver rango</button>
+  </form>
+</section>
+
+{% if s.ventas == 0 %}
+<p class="flash" role="status">Todavía no hay ventas en este período. Cuando registres ventas, acá vas a ver los números y la ganancia.</p>
+{% endif %}
+
+<section aria-labelledby="h-kpi">
+  <h2 id="h-kpi" class="sr">Resumen</h2>
+  <ul class="kpis">
+    <li class="kpi"><span class="kpi-l">Ingresos</span><b class="kpi-v">{{ gs(s.ingresos) }}</b><small>Ticket promedio {{ gs(s.ticket) }}</small></li>
+    <li class="kpi"><span class="kpi-l">Ganancia real</span><b class="kpi-v">{{ gs(p.real) }}</b><small>{{ gs(p.avg_real) }} por prenda</small></li>
+    <li class="kpi"><span class="kpi-l">Margen real</span><b class="kpi-v">{{ pct(p.margin_pct) }}</b><small>sobre lo vendido con costo</small></li>
+    <li class="kpi"><span class="kpi-l">Ventas · Unidades</span><b class="kpi-v">{{ s.ventas }} · {{ s.unidades }}</b><small>sin contar anuladas</small></li>
+  </ul>
+  {% if p.uncosted_units > 0 %}
+  <p class="flash flash-error" role="note">Hay {{ p.uncosted_units }} unidad{{ '' if p.uncosted_units == 1 else 'es' }} vendida{{ '' if p.uncosted_units == 1 else 's' }} sin costo ({{ gs(p.uncosted_revenue) }} de ingresos): quedan fuera de la ganancia y del margen. Cargá el costo al ingresar stock para que cuenten.</p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="h-lista">
+  <h2 id="h-lista">Precio de lista vs. realidad</h2>
+  <p class="muted">Lo que ganaríamos vendiendo todo a precio de lista contra lo que realmente ganamos, y cuánto cambió por las promociones y precios diferenciales.</p>
+  <div class="table-wrap">
+    <table class="grid cmp">
+      <caption class="sr">Ganancia estimada a precio de lista contra ganancia real</caption>
+      <thead><tr><th scope="col">Concepto</th><th scope="col">A precio de lista</th><th scope="col">Real</th><th scope="col">Diferencia</th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Ganancia total</th><td>{{ gs(p.estimated) }}</td><td>{{ gs(p.real) }}</td><td><b>{{ gs(p.impact) }}</b></td></tr>
+        <tr><th scope="row">Ganancia promedio por prenda</th><td>{{ gs(p.avg_list) }}</td><td>{{ gs(p.avg_real) }}</td><td><b>{{ gs(p.avg_diff) }}</b></td></tr>
+        <tr><th scope="row">Valor de lo vendido</th><td>{{ gs(s.lista) }}</td><td>{{ gs(s.ingresos) }}</td><td><b>{{ gs(s.diferencia) }}</b></td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p><b>Impacto de promociones:</b> {{ gs(p.impact) }}{% if p.impact > 0 %}, o sea menos ganancia que a precio de lista{% elif p.impact < 0 %}, o sea más ganancia que a precio de lista{% else %} (sin diferencia){% endif %}.</p>
+  <ul class="facts">
+    <li>Descuento por promociones: <b>{{ gs(s.promo_given) }}</b></li>
+    <li>Sobreprecio (vendido sobre lista): <b>{{ gs(s.sobreprecio) }}</b></li>
+    <li>Descuento promedio: <b>{{ pct(s.descuento_pct) }}</b></li>
+    <li>Ventas con alguna prenda bajo lista: <b>{{ s.promo_sales }}</b> ({{ pct(s.promo_sales_pct) }})</li>
+  </ul>
+  <details>
+    <summary>Cómo se calcula</summary>
+    <ul class="facts">
+      <li>Ingresos = Σ precio de venta × cantidad. Ticket promedio = ingresos ÷ ventas. No cuenta ventas anuladas.</li>
+      <li>Valor a precio de lista = Σ precio de lista × cantidad. Diferencia = lista − ingresos. Descuento promedio = diferencia ÷ lista.</li>
+      <li>Descuento por promociones = Σ (lista − precio, si es positivo) × cantidad. Sobreprecio = Σ (precio − lista, si es positivo) × cantidad.</li>
+      <li>Solo las prendas con costo entran en la ganancia. Ganancia real = Σ (precio − costo) × cantidad. Margen = ganancia real ÷ ingresos de esas prendas.</li>
+      <li>Ganancia a precio de lista = Σ (lista − costo) × cantidad. Impacto de promociones = ganancia a precio de lista − ganancia real.</li>
+      <li>Por prenda: cada ganancia dividida por las unidades con costo. El costo es el promedio ponderado de los ingresos con costo al momento de la venta.</li>
+      <li>Valor del stock a costo: unidades en stock × costo promedio de sus ingresos con costo; lo que no tiene costo se informa aparte.</li>
+    </ul>
+  </details>
+</section>
+
+<section class="card" aria-labelledby="h-stock">
+  <h2 id="h-stock">Stock</h2>
+  <ul class="kpis">
+    <li class="kpi"><span class="kpi-l">Unidades en stock</span><b class="kpi-v">{{ st.unidades }}</b></li>
+    <li class="kpi"><span class="kpi-l">Valor a precio de lista</span><b class="kpi-v">{{ gs(st.valor_lista) }}</b></li>
+    <li class="kpi"><span class="kpi-l">Valor a costo</span><b class="kpi-v">{{ gs(st.valor_costo) }}</b>{% if st.sin_costo_unidades %}<small>{{ st.sin_costo_unidades }} unidad{{ '' if st.sin_costo_unidades == 1 else 'es' }} sin costo, no incluidas</small>{% endif %}</li>
+    <li class="kpi"><span class="kpi-l">Agotados</span><b class="kpi-v">{{ st.modelos_agotados }} modelo{{ '' if st.modelos_agotados == 1 else 's' }}</b><small>{{ st.variantes_agotadas }} variante{{ '' if st.variantes_agotadas == 1 else 's' }} (color y talle)</small></li>
+  </ul>
+  <h3>Stock bajo (queda 1)</h3>
+  {% if st.bajo %}
+  <ul class="facts">{% for r in st.bajo %}<li>{{ r.label }}</li>{% endfor %}</ul>
+  {% if st.bajo_total > st.bajo | length %}<p class="muted">Y {{ st.bajo_total - st.bajo | length }} más. <a href="/admin/stock">Ver stock</a></p>{% endif %}
+  {% else %}<p class="muted">Nada con una sola unidad.</p>{% endif %}
+</section>
+
+<section class="card" aria-labelledby="h-rank">
+  <h2 id="h-rank">Rankings</h2>
+  {% if s.ventas == 0 %}<p class="muted">Sin ventas en este período.</p>{% else %}
+  <div class="table-wrap"><table class="grid">
+    <caption>Modelos más vendidos</caption>
+    <thead><tr><th scope="col">Modelo</th><th scope="col">Unidades</th><th scope="col">Ingresos</th><th scope="col">Ganancia</th></tr></thead>
+    <tbody>{% for m in d.models %}<tr><th scope="row">{{ m.name }}</th><td>{{ m.unidades }}</td><td>{{ gs(m.ingresos) }}</td><td>{{ gs(m.ganancia) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="table-wrap"><table class="grid">
+    <caption>Vendedores</caption>
+    <thead><tr><th scope="col">Vendedor</th><th scope="col">Ventas</th><th scope="col">Unidades</th><th scope="col">Ingresos</th><th scope="col">Descuento prom.</th></tr></thead>
+    <tbody>{% for r in d.sellers %}<tr><th scope="row">{{ r.name }}</th><td>{{ r.ventas }}</td><td>{{ r.unidades }}</td><td>{{ gs(r.ingresos) }}</td><td>{{ pct(r.descuento_pct) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  <div class="table-wrap"><table class="grid">
+    <caption>Medios de pago</caption>
+    <thead><tr><th scope="col">Medio</th><th scope="col">Ventas</th><th scope="col">Ingresos</th></tr></thead>
+    <tbody>{% for r in d.payments %}<tr><th scope="row">{{ r.name }}</th><td>{{ r.ventas }}</td><td>{{ gs(r.ingresos) }}</td></tr>{% endfor %}</tbody>
+  </table></div>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="h-chart">
+  <h2 id="h-chart">Ingresos por día</h2>
+  {% set days = d.daily %}
+  {% if days and s.ventas > 0 %}
+  {% set best = days | sort(attribute='ingresos') | last %}
+  {% set width = days | length * 16 %}
+  {% set summary = 'Ingresos por día, del ' ~ days[0].day.strftime('%d/%m') ~ ' al ' ~ days[-1].day.strftime('%d/%m') ~ ': total ' ~ gs(s.ingresos) ~ '. Mejor día: ' ~ best.day.strftime('%d/%m') ~ ' con ' ~ gs(best.ingresos) ~ '.' %}
+  <svg class="chart" viewBox="0 0 {{ width }} 110" preserveAspectRatio="none" role="img" aria-label="{{ summary }}">
+    <line x1="0" y1="100" x2="{{ width }}" y2="100" class="axis"/>
+    {% for r in days %}
+    <rect class="bar{% if r.ingresos == best.ingresos and r.ingresos > 0 %} best{% endif %}" style="animation-delay:{{ loop.index0 * 12 }}ms" x="{{ loop.index0 * 16 + 2 }}" y="{{ 100 - r.h }}" width="12" height="{{ r.h }}"><title>{{ r.day.strftime('%d/%m') }}: {{ gs(r.ingresos) }}</title></rect>
+    {% endfor %}
+  </svg>
+  <p class="muted">Mejor día: <b>{{ best.day.strftime('%d/%m') }}</b> ({{ gs(best.ingresos) }}), marcado con una barra de borde punteado.</p>
+  <details>
+    <summary>Ver datos en tabla</summary>
+    <div class="table-wrap"><table class="grid">
+      <caption class="sr">Ingresos por día</caption>
+      <thead><tr><th scope="col">Día</th><th scope="col">Ingresos</th></tr></thead>
+      <tbody>{% for r in days | reverse %}<tr><th scope="row">{{ r.day.strftime('%d/%m/%Y') }}</th><td>{{ gs(r.ingresos) }}</td></tr>{% endfor %}</tbody>
+    </table></div>
+  </details>
+  {% if days | length >= 62 %}<p class="muted">Se muestran los últimos 62 días del período.</p>{% endif %}
+  {% else %}<p class="muted">Sin ventas para graficar.</p>{% endif %}
+</section>
+{% endblock %}

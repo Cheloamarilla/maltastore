@@ -99,3 +99,25 @@ tr.voided{opacity:.6}
 .receipts li{display:grid;gap:8px;align-content:start;word-break:break-word}
 .receipts img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
 .btn.danger{color:var(--danger);border-color:var(--danger)}
+
+/* panel */
+.periods{display:flex;flex-wrap:wrap;gap:8px}
+.periods .btn[aria-current=true]{background:var(--acc);color:#14181a;border-color:var(--acc);font-weight:700}
+.kpis{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.kpi{display:grid;gap:4px;align-content:start;background:var(--surf);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0}
+.kpi-l{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.kpi-v{font:900 clamp(20px,3.6vw,28px)/1.15 var(--display);letter-spacing:-.02em;overflow-wrap:anywhere}
+.kpi small{color:var(--mut)}
+.card .kpi{background:var(--bg)}
+.facts{padding-left:20px;display:grid;gap:6px}
+h3{font:700 16px/1.3 var(--display)}
+caption{text-align:left;font-weight:700;padding:8px 0;color:var(--ink)}
+table.cmp td,table.cmp th[scope=row]{text-align:right}
+table.cmp th[scope=row]{text-align:left}
+.tile-main{border-color:var(--acc)}
+.chart{width:100%;height:200px;display:block}
+.chart .axis{stroke:var(--line);stroke-width:1}
+.chart .bar{fill:var(--acc);transform-box:fill-box;transform-origin:bottom;animation:grow .6s var(--ease) both}
+.chart .bar.best{fill:var(--ok);stroke:var(--ink);stroke-width:1.5;stroke-dasharray:3 2}
+@keyframes grow{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@media (max-width:600px){.periods .btn{flex:1 1 45%}}
