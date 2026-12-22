@@ -27,7 +27,7 @@ Branch: feat/cms. Stack: FastAPI + SQLAlchemy + Jinja (server-rendered). Money =
 - T5 S2,S4,S7,S9 inline: sales UI + receipt upload/serve (validated, auth-gated) | commit: 48d2d74 (done; independent verify run: no blockers; 302 tests)
 - T6 S3,S7 inline: dashboard/stats (revenue, list-price delta, promo impact, profit, stock value) | commit: e95c118 (done, 326 tests; live e2e on real sheet data: panel/stock/nueva venta 200, visual check of panel and stock)
 - T7 S6 inline: docs/README, final checks, review | commit: see git log (README rewritten; 328 tests green)
-- T8 S11 delegated: product photo upload per color (private write, public read under /media/products), replaces URL-only flow | commit: pending (Risk item 2: independent verify)
+- T8 S11 delegated: product photo upload per color (private write, public read under /media/products), replaces URL-only flow | commit: 760c5f1 (done; independent verify run: no blockers; 371 tests) (Risk item 2: independent verify)
 
 ## Log
 - L1 (user): "Podes hacer ahora un CMS, para poder controlar el stock desde una web administrativa? Asi dejamos atras el google sheets y lo tenemos todo en la web directamente. Tomando en cuenta poder agregar unidades a un modelo que ya tenemos, registrar las ventas y que se descuente del inventario, tener un panel donde ver los numeros y el profit, agregar capturas de comprobantes de pago. Un sitio robusto de gestion del emprendimiento."
@@ -37,3 +37,4 @@ Branch: feat/cms. Stack: FastAPI + SQLAlchemy + Jinja (server-rendered). Money =
 - L5 (evidence): T4 committed 20b31db. T5 independently verified live (uploads, authz between sellers, oversell race 7/7 single-winner on SQLite). Added early 413 on oversized Content-Length. Open: Postgres row-lock path unexercised; proxy body-size cap needed at deploy; price 0 is allowed (gifts).
 - L6 (evidence): e2e on a scratch DB imported from the live sheet found a bug (bootstrap admin skipped when the sheet-import system user exists); fixed test-first (bootstrap now keys on 'no admin exists'). Final suite: 328 passed. .env.example was blocked by the safety policy; env vars are documented in README. Hosting note recorded in README: Amplify cannot run FastAPI.
 - L7 (user): "como hago para tener todo de cero? No puedo cargar directamente la imagen en la pagina? Para que se muestre ahi?"
+- L8 (evidence): T8 photo upload verified live (upload validation, traversal on /media/products, receipts not reachable, crafted image_url cannot delete receipts). Fixed HEAD support test-first. Known: photos keep EXIF/GPS metadata (no Pillow re-encode); orphan files are not garbage-collected.
