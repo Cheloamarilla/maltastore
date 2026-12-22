@@ -96,7 +96,7 @@ def home(request: Request):
         productos = []
         talles_disponibles = []
         
-    return templates.TemplateResponse("index.html", {"request": request, "productos": productos, "talles_disponibles": talles_disponibles})
+    return templates.TemplateResponse(request, "index.html", {"productos": productos, "talles_disponibles": talles_disponibles})
 
 @app.get("/inventario", response_class=JSONResponse)
 def inventario():

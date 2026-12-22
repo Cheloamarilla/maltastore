@@ -3,205 +3,302 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Malta</title>
+  <title>Malta · Catálogo online</title>
+  <meta name="description" content="Catálogo online de Malta: Polo Ralph Lauren, Tommy Hilfiger, Lacoste y Hugo Boss. Elegí color y talle y pedí por WhatsApp.">
   <link rel="icon" type="image/x-icon" href="{{ url_for('static', path='favicon.ico') }}">
   <link rel="apple-touch-icon" href="{{ url_for('static', path='favicon.ico') }}">
-  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-  <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&display=swap" rel="stylesheet">
-  <link href="https://fonts.googleapis.com/css2?family=Playwrite+NZ+Guides&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+  <script>document.documentElement.classList.add('js')</script>
   <style>
-    .btn-black { background-color: black; color: white; border: none; }
-    .btn-black:hover { background-color: #333; }
-    .color-circle { width:20px; height:20px; border-radius:50%; border:1px solid #ccc; cursor:pointer; margin: 0 4px; position: relative; }
-    .color-circle.unavailable { opacity: 0.6; cursor: not-allowed; }
-    .color-circle.unavailable::after { content: ''; position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: linear-gradient(135deg, transparent 45%, #d32f2f 45%, #d32f2f 55%, transparent 55%); border-radius: 50%; }
-    .navbar img {max-height: 50px;width: auto;}
-    .social-icon { font-size: 24px; margin: 0 10px; color: #333; text-decoration: none; transition: color 0.3s; }
-    .social-icon:hover { color: #252C2D; }
-    .dark-bg { background-color: #252C2D; }
-    .white-text { color: #FFFFFF; }
+    :root{--bg:#14181a;--surf:#1d2326;--ink:#f1eee6;--mut:#a3adaf;--line:#2f383b;--acc:#e8c27a;--danger:#ff8f7d;--ease:cubic-bezier(.2,.7,.1,1);--x:50vw;--y:20vh;
+      --display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Helvetica Neue",Arial,sans-serif}
+    *{box-sizing:border-box;margin:0}
+    html{scroll-behavior:smooth}
+    body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);overflow-x:hidden}
+    body::before{content:"";position:fixed;inset:0;pointer-events:none;background:radial-gradient(520px circle at var(--x) var(--y),rgba(232,194,122,.13),transparent 70%);z-index:0}
+    a{color:inherit}
+    :focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+    [hidden]{display:none!important}
+    .skip{position:absolute;left:-999px}.skip:focus{left:12px;top:12px;background:#fff;color:#000;padding:8px;z-index:9}
+    main,header,footer{position:relative;z-index:1}
+
+    header.top{display:flex;justify-content:space-between;align-items:center;padding:22px clamp(20px,5vw,64px)}
+    .logo{display:inline-flex;align-items:center;min-height:44px}
+    .logo img{height:76px;width:auto;display:block;filter:invert(1)}
+    .social{display:flex;gap:4px}
+    .social a{width:44px;height:44px;display:grid;place-items:center;color:var(--mut);transition:color .25s,transform .25s var(--ease)}
+    .social a:hover{color:var(--acc);transform:translateY(-2px)}
+    .social svg{width:22px;height:22px;fill:currentColor}
+
+    .hero{text-align:center;padding:clamp(28px,5vw,64px) 20px 8px}
+    h1{font:900 clamp(44px,8vw,112px)/.9 var(--display);letter-spacing:-.05em}
+    .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .02em .12em}
+    .w>span{display:inline-block;transform:translateY(110%) rotate(6deg);transition:transform 1s var(--ease) calc(var(--i)*90ms)}
+    .in .w>span{transform:none}
+    .sub{color:var(--mut);margin-top:16px;font-size:16px}
+    .sub b{color:var(--acc);font-variant-numeric:tabular-nums}
+
+    .marq{border-block:1px solid var(--line);overflow:hidden;margin:36px 0 0;padding:14px 0;white-space:nowrap}
+    .marq div{display:inline-flex;gap:40px;padding-right:40px;animation:mq 32s linear infinite}
+    .marq:hover div{animation-play-state:paused}
+    .marq span{font:700 clamp(15px,1.6vw,20px) var(--display);letter-spacing:.14em;text-transform:uppercase}
+    .marq i{color:var(--acc);font-style:normal}
+    @keyframes mq{to{transform:translateX(-100%)}}
+
+    .filters{max-width:1400px;margin:auto;padding:32px clamp(20px,5vw,64px) 0;display:grid;gap:14px}
+    .frow{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center}
+    .flabel{width:56px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+    .opts{display:flex;flex-wrap:wrap;gap:8px}
+    .opt{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;background:transparent;color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit;font-size:14px;cursor:pointer;transition:background .25s,border-color .25s,color .25s,transform .2s}
+    .opt small{font-size:12px;color:var(--mut);font-variant-numeric:tabular-nums;transition:color .25s}
+    .opt:hover:not(:disabled){border-color:var(--acc);transform:translateY(-2px)}
+    .opt[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:#14181a;font-weight:700}
+    .opt[aria-pressed=true] small{color:#14181a}
+    .opt:disabled{opacity:.4;cursor:not-allowed;text-decoration:line-through}
+    .opt.sq{min-width:44px;justify-content:center;padding:0 10px}
+    .fres{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;padding-top:12px;border-top:1px solid var(--line)}
+    .count{font-size:14px;color:var(--mut);margin-right:4px}
+    .tag{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 14px;background:var(--surf);color:var(--ink);border:1px solid var(--acc);border-radius:99px;font:inherit;font-size:13px;cursor:pointer;animation:pop .3s var(--ease)}
+    .tag span{font-size:16px;line-height:1;color:var(--acc)}
+    .clr{background:none;border:0;color:var(--mut);font:inherit;font-size:13px;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 8px}
+    .clr:hover{color:var(--ink)}
+    @keyframes pop{from{opacity:0;transform:scale(.85)}}
+
+    .wrap{max-width:1400px;margin:auto;padding:24px clamp(20px,5vw,64px) 96px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px;perspective:1000px}
+    .card{background:var(--surf);border:1px solid var(--line);border-radius:20px;overflow:hidden;transform-style:preserve-3d;will-change:transform;transition:transform .2s ease-out,border-color .3s,opacity .7s var(--ease),translate .7s var(--ease)}
+    .card:hover{border-color:rgba(232,194,122,.5)}
+    .js .card.rv{opacity:0;translate:0 32px}
+    .js .card.rv.in{opacity:1;translate:0 0}
+    .art{aspect-ratio:4/5;background:radial-gradient(circle at 50% 40%,#2c3438,#1d2326 70%);overflow:hidden}
+    .art img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .6s var(--ease),opacity .3s}
+    .art img.swap{opacity:0}
+    .card:hover .art img{transform:scale(1.05)}
+    .info{padding:18px 20px 22px}
+    .brand{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--acc)}
+    h3{font:700 19px/1.25 var(--display);letter-spacing:-.02em;margin:2px 0}
+    .price{color:var(--mut);font-variant-numeric:tabular-nums}
+    .sws{display:flex;flex-wrap:wrap;margin:10px 0 0 -8px}
+    .sw{width:44px;height:44px;border:0;background:none;cursor:pointer;display:grid;place-items:center;position:relative}
+    .sw::before{content:"";width:22px;height:22px;border-radius:50%;background:var(--c);box-shadow:0 0 0 1px rgba(255,255,255,.35);transition:transform .25s var(--ease)}
+    .sw:hover::before{transform:scale(1.2)}
+    .sw[aria-pressed=true]::after{content:"";position:absolute;width:34px;height:34px;border-radius:50%;border:2px solid var(--acc)}
+    .sw.out::before{background:linear-gradient(135deg,var(--c) 44%,#ff6b57 44%,#ff6b57 56%,var(--c) 56%)}
+    .cname{font-size:13px;color:var(--mut)}
+    .sizes{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0 16px;min-height:28px}
+    .sz{border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:13px}
+    .soldout{font-size:13px;color:var(--danger)}
+    .btn{display:block;text-align:center;background:var(--acc);color:#14181a;text-decoration:none;padding:13px;border-radius:12px;font-weight:700;font-size:14px;transition:transform .2s ease-out,box-shadow .3s}
+    .btn:hover{box-shadow:0 8px 28px rgba(232,194,122,.35)}
+    .empty{padding:80px 0;text-align:center;color:var(--mut)}
+
+    footer{border-top:1px solid var(--line);padding:36px clamp(20px,5vw,64px);color:var(--mut);font-size:14px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+    @media(max-width:560px){.flabel{width:100%}.grid{grid-template-columns:repeat(2,1fr);gap:12px}.info{padding:14px}.sizes{margin-bottom:12px}}
+    @media(max-width:400px){.grid{grid-template-columns:1fr}}
+    @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}.w>span{transform:none}.js .card.rv{opacity:1;translate:0 0}body::before{display:none}}
   </style>
 </head>
 
-<body class="bg-white text-gray-800">
+<body>
+{% set es = {'BLUE':'Azul','RED':'Rojo','BEIGE':'Beige','BROWN':'Marrón','GREEN':'Verde','GREY':'Gris','GRAY':'Gris','BLACK':'Negro','WHITE':'Blanco','#5C4033':'Marrón'} %}
+{% set marcas = productos | map(attribute='Marca') | unique | list %}
+<a class="skip" href="#catalogo">Ir al catálogo</a>
 
-
-<nav class="navbar navbar-expand-lg bg-light border-bottom border-dark">
-  <div class="container px-4 px-lg-5">
-    <img src="{{ url_for('static', path='logo_transp.png') }}" alt="logo" width="300" height="50" />
-    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation">
-      <span class="navbar-toggler-icon"></span>
-    </button>
-    <div class="collapse navbar-collapse justify-content-end" id="navbarSupportedContent">
-      <ul class="navbar-nav align-items-center">
-        <li class="nav-item"><a class="social-icon" href="https://www.facebook.com/malta.py" target="_blank"><i class="fab fa-facebook-f"></i></a></li>
-        <li class="nav-item"><a class="social-icon" href="https://wa.me/595971169650" target="_blank"><i class="fab fa-whatsapp"></i></a></li>
-        <li class="nav-item"><a class="social-icon" href="https://www.instagram.com/malta.py?utm_source=ig_web_button_share_sheet&igsh=ZDNlZDc0MzIxNw==" target="_blank"><i class="fab fa-instagram"></i></a></li>
-      </ul>
-    </div>
-  </div>
-</nav>
-
-<header class="bg-white black-text text-center" style="margin-bottom: 0; padding-bottom: 0; padding-top: 2.5em;">
-  <h1 style="font-family: 'Montserrat', sans-serif; font-weight: 900; line-height: 1; margin-bottom: 0.2em;" class="text-4xl font-bold uppercase tracking-wider">malta.</h1>
-  <p style="font-family: 'Josefin Sans', cursive; font-weight: 400; margin-bottom: 0;" class="text-gray-300">catálogo online</p>
+<header class="top">
+  <a class="logo" href="/" aria-label="Malta, inicio"><img src="{{ url_for('static', path='logo_transp.png') }}" alt="Malta men's clothes" width="194" height="76"></a>
+  <nav class="social" aria-label="Redes sociales">
+    <a href="https://www.facebook.com/malta.py" target="_blank" rel="noopener" aria-label="Facebook"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 22v-8h2.7l.4-3.2h-3.1V8.8c0-.9.3-1.5 1.6-1.5h1.7V4.4c-.3 0-1.3-.1-2.4-.1-2.4 0-4 1.5-4 4.1v2.4H7.7V14h2.7v8z"/></svg></a>
+    <a href="https://wa.me/595971169650" target="_blank" rel="noopener" aria-label="WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a9.9 9.9 0 0 0-8.4 15.1L2 22l5-1.6A10 10 0 1 0 12 2zm5.3 14c-.2.6-1.300 1.200-1.800 1.200-.5.1-1 .2-3.300-.7-2.800-1.200-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.1.300 0 .5l-.3.400-.4.500c-.1.100-.3.300-.1.600.2.300.8 1.300 1.700 2.100 1.100 1 2.100 1.300 2.400 1.400.3.100.5.100.6-.1l.9-1.100c.2-.3.400-.2.700-.1l1.900.9c.3.1.5.2.5.3.1.100.1.700-.1 1.300z"/></svg></a>
+    <a href="https://www.instagram.com/malta.py" target="_blank" rel="noopener" aria-label="Instagram"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7.5 2h9A5.500 5.500 0 0 1 22 7.500v9a5.500 5.500 0 0 1-5.500 5.500h-9A5.500 5.500 0 0 1 2 16.500v-9A5.500 5.500 0 0 1 7.500 2zm0 2A3.500 3.500 0 0 0 4 7.500v9A3.500 3.500 0 0 0 7.500 20h9a3.500 3.500 0 0 0 3.500-3.500v-9A3.500 3.500 0 0 0 16.500 4zM12 7a5 5 0 1 1 0 10 5 5 0 0 1 0-10zm0 2a3 3 0 1 0 0 6 3 3 0 0 0 0-6zm5.300-3.200a1.200 1.200 0 1 1 0 2.400 1.200 1.200 0 0 1 0-2.400z"/></svg></a>
+  </nav>
 </header>
 
-<section class="pt-3 pb-5">
-  <div class="container px-4 px-lg-5 mt-4">
-    <!-- Filtros -->
-    <div class="row mb-4 justify-content-center">
-      <div class="col-md-4 col-sm-6 mb-2">
-        <select id="marcaFilter" class="form-select">
-          <option value="">Todas las marcas</option>
-          {% set marcas = productos | map(attribute='Marca') | list %}
-          {% for marca in marcas | unique %}
-            <option value="{{ marca }}">{{ marca }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div class="col-md-4 col-sm-6 mb-2">
-        <select id="talleFilter" class="form-select">
-          <option value="">Todos los talles</option>
-          {% for talle in talles_disponibles %}
-            <option value="{{ talle }}">{{ talle }}</option>
-          {% endfor %}
-        </select>
-      </div>
-    </div>
-    <div class="row gx-4 gx-lg-5 justify-content-center">
+<main>
+  <section class="hero">
+    <h1 id="h">malta.</h1>
+    <p class="sub">Catálogo online · <b data-to="{{ productos | length }}">{{ productos | length }}</b> modelos, pedidos por WhatsApp</p>
+  </section>
 
-      {% for item in productos %}
-      {% set card_id = loop.index %}
-      <div class="col-sm-6 col-md-4 col-lg-3 mb-5 product-card" data-marca="{{ item.Marca }}" data-talles-json='{{ item.ImagenesPorColor | tojson | safe }}'>
-        <div class="card h-100 shadow-sm d-flex flex-column">
-          <div style="width:100%; height:300px; overflow:hidden;">
-            <img id="img-{{ card_id }}" src="{{ item.Imagen }}" 
-                 alt="{{ item.Marca }} - {{ item.Prenda }}"
-                 style="width:100%; height:100%; object-fit:cover;"
-                 class="card-img-top"/>
-          </div>
-          <div class="card-body text-center d-flex flex-column flex-grow-1">
-            <div>
-              <h5 class="fw-bold">{{ item.Marca }} - {{ item.Prenda }}</h5>
-              <div class="mt-2 d-flex justify-content-center flex-wrap">
-                {% for color in item.Colores %}
-                  <span class="color-circle" style="background-color:{{ color | lower }};"
-                        onclick="updateCard{{ card_id }}('{{ color }}')"></span>
-                {% endfor %}
-              </div>
-              <div class="mt-2" id="talles-{{ card_id }}">
-                {% set default_color = item.Colores[0] %}
-                {% for talle in item.ImagenesPorColor[default_color]['talles'] %}
-                  <span class="badge bg-light text-dark mx-1">{{ talle }}</span>
-                {% endfor %}
-              </div>
-            </div>
-            {% if item.Precio %}
-            <div class="mt-auto pt-3 text-center">
-              <p style="font-family: 'Josefin Sans', sans-serif; font-weight: 300; font-size: 1.1rem; letter-spacing: 1px; color: #252C2D; border-top: 2px solid #252C2D; border-bottom: 2px solid #252C2D; padding: 8px 0; margin: 0;">
-                {% if item.Precio is string %}
-                  {{ item.Precio }}
-                {% else %}
-                  Gs. {{ "{:,.0f}".format(item.Precio) }}
-                {% endif %}
-              </p>
-            </div>
-            {% endif %}
-          </div>
-          <div class="card-footer bg-transparent border-0 text-center">
-            <a href="https://wa.me/595971169650?text=Hola,%20me%20gustaría%20hacer%20un%20pedido%20"
-               target="_blank"
-               class="btn btn-black w-75">PEDIR</a>
-          </div>
-        </div>
-        <script>
-          function updateCard{{ card_id }}(color) {
-            var data = {{ item.ImagenesPorColor | tojson }};
-            var img = document.getElementById('img-{{ card_id }}');
-            if (data[color] && data[color]['imagen']) {
-              img.src = data[color]['imagen'];
-            }
-            var tallesDiv = document.getElementById('talles-{{ card_id }}');
-            var talles = data[color] ? data[color]['talles'] : [];
-            tallesDiv.innerHTML = '';
-            if (talles.length === 0) {
-              tallesDiv.innerHTML = '<span class="badge bg-secondary mx-1">AGOTADO</span>';
-            } else {
-              // Ordenar talles S, M, L, XL
-              var orden = ['S', 'M', 'L', 'XL'];
-              talles.sort(function(a, b) {
-                var ia = orden.indexOf(a);
-                var ib = orden.indexOf(b);
-                if (ia === -1 && ib === -1) return a.localeCompare(b);
-                if (ia === -1) return 1;
-                if (ib === -1) return -1;
-                return ia - ib;
-              });
-              talles.forEach(function(talle) {
-                tallesDiv.innerHTML += '<span class="badge bg-light text-dark mx-1">' + talle + '</span>';
-              });
-            }
-          }
-        </script>
-      </div>
-      {% endfor %}
-
-    </div>
+  {% if marcas %}
+  <div class="marq" aria-hidden="true">
+    <div>{% for m in marcas %}<span>{{ m }}</span><i>✦</i>{% endfor %}</div>
+    <div>{% for m in marcas %}<span>{{ m }}</span><i>✦</i>{% endfor %}</div>
   </div>
-</section>
+  {% endif %}
 
-<footer class="dark-bg white-text text-center py-4">
-  <p class="m-0">&copy; Malta Shop 2025</p>
-</footer>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <section class="filters" aria-label="Filtros" {% if not productos %}hidden{% endif %}>
+    <div class="frow"><span class="flabel" id="lm">Marca</span><div class="opts" id="pm" role="group" aria-labelledby="lm"></div></div>
+    <div class="frow"><span class="flabel" id="lt">Talle</span><div class="opts" id="pt" role="group" aria-labelledby="lt"></div></div>
+    <div class="fres"><span class="count" id="n" aria-live="polite"></span><span id="act"></span></div>
+  </section>
+
+  <div class="wrap" id="catalogo">
+    {% if productos %}
+    <div class="grid" id="grid">
+      {% for item in productos %}
+      {% set colores = item.Colores %}
+      <article class="card rv" data-m="{{ item.Marca }}" data-ci="0" data-name="{{ item.Marca }} {{ item.Prenda }}" data-data='{{ item.ImagenesPorColor | tojson }}'>
+        <div class="art"><img src="{{ item.Imagen }}" alt="{{ item.Marca }} {{ item.Prenda }}" loading="lazy" decoding="async"></div>
+        <div class="info">
+          <p class="brand">{{ item.Marca }}</p>
+          <h3>{{ item.Prenda }}</h3>
+          {% if item.Precio %}
+          <p class="price">{% if item.Precio is string %}{{ item.Precio }}{% else %}Gs. {{ "{:,.0f}".format(item.Precio).replace(",", ".") }}{% endif %}</p>
+          {% endif %}
+          <div class="sws" role="group" aria-label="Color de {{ item.Prenda }}">
+            {% for color in colores %}
+            {% set sin_stock = item.ImagenesPorColor[color]['talles'] | length == 0 %}
+            <button type="button" class="sw{% if sin_stock %} out{% endif %}" data-color="{{ color }}" style="--c:{{ color | lower }}" aria-pressed="false" aria-label="{{ es.get(color | upper, color | title) }}{% if sin_stock %} (agotado){% endif %}"></button>
+            {% endfor %}
+          </div>
+          <p class="cname"></p>
+          <p class="sizes"></p>
+          <a class="wa btn" target="_blank" rel="noopener">Pedir por WhatsApp</a>
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+    <p class="empty" id="empty" hidden>Sin resultados para esa combinación. Probá quitar un filtro.</p>
+    {% else %}
+    <p class="empty">No pudimos cargar el catálogo en este momento. Probá de nuevo en unos minutos o escribinos por WhatsApp.</p>
+    {% endif %}
+  </div>
+</main>
+
+<footer><span>&copy; Malta Shop 2025</span><span>Pedidos por WhatsApp</span></footer>
+
 <script>
-  document.getElementById('marcaFilter').addEventListener('change', filtrarProductos);
-  document.getElementById('talleFilter').addEventListener('change', filtrarProductos);
-  function filtrarProductos() {
-    var marca = document.getElementById('marcaFilter').value;
-    var talle = document.getElementById('talleFilter').value;
-    var cards = document.querySelectorAll('.product-card');
-    cards.forEach(function(card) {
-      var cardMarca = card.getAttribute('data-marca');
-      var imagenesPorColor = JSON.parse(card.getAttribute('data-talles-json'));
-      var visible = true;
-      if (marca && cardMarca !== marca) visible = false;
-      if (talle) {
-        var found = false;
-        for (var color in imagenesPorColor) {
-          if (imagenesPorColor[color]['talles'].includes(talle)) {
-            found = true;
-            break;
-          }
-        }
-        if (!found) visible = false;
-      }
-      card.style.display = visible ? '' : 'none';
-      
-      // Si la tarjeta es visible, actualizar colores disponibles
-      if (visible) {
-        var colorCircles = card.querySelectorAll('.color-circle');
-        colorCircles.forEach(function(circle) {
-          var colorIndex = Array.from(colorCircles).indexOf(circle);
-          var colors = Object.keys(imagenesPorColor);
-          var color = colors[colorIndex];
-          if (talle && imagenesPorColor[color] && !imagenesPorColor[color]['talles'].includes(talle)) {
-            circle.style.opacity = '0.4';
-            circle.style.cursor = 'not-allowed';
-          } else {
-            circle.style.opacity = '1';
-            circle.style.cursor = 'pointer';
-          }
-        });
+(function () {
+  var ORD = ['S', 'M', 'L', 'XL'];
+  var ES = {{ es | tojson }};
+  var TALLES = {{ talles_disponibles | tojson }};
+  var MARCAS = {{ marcas | tojson }};
+  var RM = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var FINE = matchMedia('(pointer:fine)').matches;
+  var $ = function (s) { return document.querySelector(s); };
+  var st = { m: '', t: '' };
+  var cards = Array.prototype.slice.call(document.querySelectorAll('.card'));
+  cards.forEach(function (c) { c._d = JSON.parse(c.dataset.data); c._colors = Object.keys(c._d); });
+
+  function colorName(c) { return ES[c.toUpperCase()] || (c.charAt(0).toUpperCase() + c.slice(1).toLowerCase()); }
+  function sortSizes(a) { return a.slice().sort(function (x, y) { var i = ORD.indexOf(x), j = ORD.indexOf(y); return (i < 0 ? 9 : i) - (j < 0 ? 9 : j) || x.localeCompare(y); }); }
+  function hasSize(card, t, color) {
+    if (color) return !t ? card._d[color].talles.length > 0 : card._d[color].talles.indexOf(t) > -1;
+    return card._colors.some(function (c) { return hasSize(card, t, c); });
+  }
+
+  /* ---- card state ---- */
+  function update(card, swap) {
+    var color = card._colors[+card.dataset.ci], d = card._d[color];
+    var img = card.querySelector('.art img');
+    if (d.imagen && img.getAttribute('src') !== d.imagen) {
+      if (swap && !RM) {
+        img.classList.add('swap');
+        setTimeout(function () { img.src = d.imagen; img.onload = function () { img.classList.remove('swap'); }; }, 150);
+      } else img.src = d.imagen;
+    }
+    card.querySelector('.cname').textContent = colorName(color);
+    card.querySelectorAll('.sw').forEach(function (b, i) { b.setAttribute('aria-pressed', i === +card.dataset.ci); });
+    var sz = sortSizes(d.talles);
+    card.querySelector('.sizes').innerHTML = sz.length
+      ? sz.map(function (s) { return '<span class="sz">' + s + '</span>'; }).join('')
+      : '<span class="soldout">Agotado en este color</span>';
+    card.querySelector('.wa').href = 'https://wa.me/595971169650?text=' +
+      encodeURIComponent('Hola, me gustaría pedir: ' + card.dataset.name + ' (' + colorName(color) + ')');
+  }
+  function pickColor(card) {
+    var i = card._colors.findIndex(function (c) { return hasSize(card, st.t, c); });
+    card.dataset.ci = i < 0 ? 0 : i;
+  }
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.sw');
+    if (!b) return;
+    var card = b.closest('.card');
+    card.dataset.ci = card._colors.indexOf(b.dataset.color);
+    update(card, true);
+  });
+
+  /* ---- filters ---- */
+  function render() {
+    var visible = cards.filter(function (c) { return (!st.m || c.dataset.m === st.m) && hasSize(c, st.t); });
+    $('#pm').innerHTML = MARCAS.map(function (b) {
+      var k = cards.filter(function (c) { return c.dataset.m === b && hasSize(c, st.t); }).length;
+      return '<button class="opt" type="button" data-k="m" data-v="' + b + '" aria-pressed="' + (st.m === b) + '"' + (k || st.m === b ? '' : ' disabled') + '>' + b + '<small>' + k + '</small></button>';
+    }).join('');
+    $('#pt').innerHTML = TALLES.map(function (z) {
+      var k = cards.filter(function (c) { return (!st.m || c.dataset.m === st.m) && hasSize(c, z); }).length;
+      return '<button class="opt sq" type="button" data-k="t" data-v="' + z + '" aria-pressed="' + (st.t === z) + '"' + (k || st.t === z ? '' : ' disabled') + ' aria-label="Talle ' + z + ', ' + k + ' productos">' + z + '</button>';
+    }).join('');
+    $('#act').innerHTML =
+      (st.m ? '<button class="tag" type="button" data-k="m" data-v="' + st.m + '" aria-label="Quitar filtro Marca: ' + st.m + '">' + st.m + ' <span aria-hidden="true">×</span></button>' : '') +
+      (st.t ? '<button class="tag" type="button" data-k="t" data-v="' + st.t + '" aria-label="Quitar filtro Talle ' + st.t + '">Talle ' + st.t + ' <span aria-hidden="true">×</span></button>' : '') +
+      ((st.m || st.t) ? '<button class="clr" type="button" id="clr">Limpiar todo</button>' : '');
+    cards.forEach(function (c, i) {
+      var show = visible.indexOf(c) > -1;
+      c.hidden = !show;
+      if (show) {
+        pickColor(c); update(c, false);
+        if (!RM) { c.classList.remove('in'); c.style.transitionDelay = Math.min(visible.indexOf(c) % 4, 3) * 70 + 'ms'; }
+        io.observe(c);
       }
     });
+    $('#n').textContent = visible.length + ' de ' + cards.length + ' productos';
+    $('#empty').hidden = visible.length > 0;
   }
-</script>
+  document.addEventListener('click', function (e) {
+    var b = e.target.closest('.opt,.tag');
+    if (b) {
+      var k = b.dataset.k, v = b.dataset.v;
+      st[k] = st[k] === v ? '' : v;
+      render();
+      var f = b.classList.contains('opt') && document.querySelector('.opt[data-k="' + k + '"][data-v="' + v + '"]');
+      if (f) f.focus();
+    }
+    if (e.target.closest('#clr')) { st.m = st.t = ''; render(); }
+  });
 
+  /* ---- reveal on scroll ---- */
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } });
+  }, { threshold: .12 });
+  if (!cards.length) return;
+
+  /* ---- hero: word-by-word title + count up ---- */
+  var h = $('#h'), t = h.textContent.trim();
+  h.setAttribute('aria-label', t);
+  h.innerHTML = t.split(/\s+/).map(function (w, i) { return '<span class="w" aria-hidden="true"><span style="--i:' + i + '">' + w + '</span></span>'; }).join(' ');
+  requestAnimationFrame(function () { requestAnimationFrame(function () { h.classList.add('in'); }); });
+  var cnt = $('[data-to]');
+  if (cnt && !RM) {
+    var to = +cnt.dataset.to, t0 = performance.now();
+    (function f(now) { var k = Math.min((now - t0) / 1100, 1); cnt.textContent = Math.round(to * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(f); })(t0);
+  }
+
+  /* ---- pointer effects: spotlight, 3D tilt, magnetic button ---- */
+  if (!RM && FINE) {
+    addEventListener('pointermove', function (e) {
+      document.body.style.setProperty('--x', e.clientX + 'px');
+      document.body.style.setProperty('--y', e.clientY + 'px');
+    });
+    var grid = $('#grid');
+    grid.addEventListener('pointermove', function (e) {
+      var c = e.target.closest('.card'); if (!c) return;
+      var r = c.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      c.style.transform = 'rotateY(' + x * 10 + 'deg) rotateX(' + (-y * 10) + 'deg)';
+      var b = e.target.closest('.btn');
+      if (b) { var br = b.getBoundingClientRect(); b.style.transform = 'translate(' + ((e.clientX - br.left - br.width / 2) * .18) + 'px,' + ((e.clientY - br.top - br.height / 2) * .3) + 'px)'; }
+    });
+    grid.addEventListener('pointerout', function (e) {
+      var c = e.target.closest('.card'); if (c && !c.contains(e.relatedTarget)) c.style.transform = '';
+      var b = e.target.closest('.btn'); if (b) b.style.transform = '';
+    });
+  }
+
+  render();
+})();
+</script>
 </body>
 </html>
