@@ -4,9 +4,10 @@
 <section class="card">
   <h1>Hola, {{ user.username }}</h1>
   <p class="muted">Tu rol: <b>{{ user.role }}</b></p>
+  <p><a class="btn big" href="/admin/ventas/nueva">+ Nueva venta</a></p>
   <ul class="tiles">
     <li><a class="tile" href="/admin/stock"><b>Stock</b><small>Unidades por color y talle</small></a></li>
-    <li><span class="tile soon" aria-disabled="true"><b>Ventas</b><small>próximamente</small></span></li>
+    <li><a class="tile" href="/admin/ventas"><b>Ventas</b><small>Historial, filtros y comprobantes</small></a></li>
     {% if user.role == 'admin' %}
     <li><a class="tile" href="/admin/modelos"><b>Modelos</b><small>Catálogo, precios e imágenes</small></a></li>
     <li><span class="tile soon" aria-disabled="true"><b>Panel</b><small>próximamente</small></span></li>

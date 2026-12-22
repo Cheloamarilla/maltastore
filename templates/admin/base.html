@@ -22,7 +22,8 @@
     <nav class="nav" aria-label="Principal">
       <a href="/admin"{% if active == 'home' %} aria-current="page"{% endif %}>Inicio</a>
       <a href="/admin/stock"{% if active == 'stock' %} aria-current="page"{% endif %}>Stock</a>
-      <span class="soon" aria-disabled="true">Ventas <small>próximamente</small></span>
+      <a href="/admin/ventas"{% if active == 'sales' %} aria-current="page"{% endif %}>Ventas</a>
+      <a class="nav-cta" href="/admin/ventas/nueva">+ Nueva venta</a>
       {% if user.role == 'admin' %}
       <a href="/admin/modelos"{% if active == 'models' %} aria-current="page"{% endif %}>Modelos</a>
       <span class="soon" aria-disabled="true">Panel <small>próximamente</small></span>

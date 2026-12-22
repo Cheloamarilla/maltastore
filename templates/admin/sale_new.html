@@ -1,0 +1,115 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf_field %}
+{% block title %}Nueva venta{% endblock %}
+{% macro sale_row(r) %}
+<fieldset class="sale-row" data-row>
+  <legend class="sr">Prenda</legend>
+  <div class="field">
+    <label>Prenda
+      <select name="variant_id" data-variant>
+        <option value="">— elegir prenda —</option>
+        {% for v in variants %}
+        <option value="{{ v.id }}" data-list-price="{{ v.list_price }}" data-stock="{{ v.stock }}"
+          {% if v.stock <= 0 and r.variant_id != v.id | string %} disabled{% endif %}
+          {% if r.variant_id == v.id | string %} selected{% endif %}>{{ v.label }} (stock {{ v.stock }})</option>
+        {% endfor %}
+      </select>
+    </label>
+  </div>
+  <div class="sale-row-nums">
+    <label>Cantidad
+      <input name="cantidad" type="number" min="1" max="1000" step="1" inputmode="numeric" value="{{ r.qty }}" data-qty>
+    </label>
+    <label>Precio de venta (Gs)
+      <input name="precio" type="number" min="0" max="1000000000" step="1" inputmode="numeric" value="{{ r.price }}"
+             placeholder="Precio de lista" data-price>
+    </label>
+  </div>
+  <p class="muted sale-row-info" data-info aria-live="polite"></p>
+  <button class="btn ghost" type="button" data-remove>Quitar prenda</button>
+</fieldset>
+{% endmacro %}
+{% block content %}
+<h1>Nueva venta</h1>
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+<form class="card stack" method="post" action="/admin/ventas" enctype="multipart/form-data" id="sale-form">
+  {{ csrf_field(request) }}
+  <div class="field">
+    <label for="cliente">Cliente (opcional)</label>
+    <input id="cliente" name="cliente" type="text" maxlength="128" autocomplete="off" value="{{ data.customer }}">
+  </div>
+  <div class="field">
+    <label for="medio_pago">Medio de pago</label>
+    <select id="medio_pago" name="medio_pago" required>
+      <option value="">— elegir —</option>
+      {% for m in methods %}<option value="{{ m }}"{% if m == data.payment_method %} selected{% endif %}>{{ m }}</option>{% endfor %}
+    </select>
+  </div>
+
+  <h2>Prendas</h2>
+  <div id="rows" class="stack">
+    {% for r in data.rows %}{{ sale_row(r) }}{% endfor %}
+  </div>
+  <button class="btn ghost" type="button" id="add-row">+ Agregar otra prenda</button>
+
+  <p class="sale-total" aria-live="polite">Total: <b id="grand-total">Gs. 0</b> <span class="muted" id="grand-disc"></span></p>
+
+  <div class="field">
+    <label for="nota">Nota</label>
+    <input id="nota" name="nota" type="text" maxlength="1000" value="{{ data.note }}">
+  </div>
+  <div class="field">
+    <label for="comprobantes">Comprobantes de pago (opcional, hasta {{ max_files }}; imagen o PDF)</label>
+    <input id="comprobantes" name="comprobantes" type="file" multiple accept="image/png,image/jpeg,image/webp,application/pdf" capture="environment">
+  </div>
+  <button class="btn big" type="submit">Registrar venta</button>
+</form>
+
+<template id="row-tpl">{{ sale_row(data.rows[0].__class__()) }}</template>
+<script>
+(function () {
+  var rows = document.getElementById('rows'), tpl = document.getElementById('row-tpl');
+  var MAX = {{ max_rows }};
+  function gs(n) { return 'Gs. ' + Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.'); }
+  function update() {
+    var total = 0, list = 0;
+    rows.querySelectorAll('[data-row]').forEach(function (row) {
+      var sel = row.querySelector('[data-variant]'), opt = sel.options[sel.selectedIndex];
+      var info = row.querySelector('[data-info]'), qty = parseInt(row.querySelector('[data-qty]').value, 10) || 0;
+      var priceEl = row.querySelector('[data-price]');
+      if (!opt || !opt.value) { info.textContent = ''; return; }
+      var lp = parseInt(opt.dataset.listPrice, 10), p = priceEl.value === '' ? lp : parseInt(priceEl.value, 10) || 0;
+      var pct = lp > 0 && p < lp ? Math.max(1, Math.round((lp - p) * 100 / lp)) : 0;
+      info.textContent = 'Lista ' + gs(lp) + ' · ' + (pct ? 'Promo -' + pct + '%' : 'A precio de lista') +
+        ' · Subtotal ' + gs(p * qty) + ' · stock ' + opt.dataset.stock;
+      total += p * qty; list += lp * qty;
+    });
+    document.getElementById('grand-total').textContent = gs(total);
+    document.getElementById('grand-disc').textContent = list > total ? '(Promo -' + Math.max(1, Math.round((list - total) * 100 / list)) + '% vs lista)' : '';
+  }
+  rows.addEventListener('change', function (e) {
+    if (e.target.matches('[data-variant]')) {
+      var row = e.target.closest('[data-row]'), price = row.querySelector('[data-price]');
+      var opt = e.target.options[e.target.selectedIndex];
+      if (opt && opt.value && !price.dataset.touched) price.value = opt.dataset.listPrice;
+    }
+    update();
+  });
+  rows.addEventListener('input', function (e) {
+    if (e.target.matches('[data-price]')) e.target.dataset.touched = '1';
+    update();
+  });
+  rows.addEventListener('click', function (e) {
+    if (!e.target.matches('[data-remove]')) return;
+    if (rows.querySelectorAll('[data-row]').length > 1) e.target.closest('[data-row]').remove();
+    update();
+  });
+  document.getElementById('add-row').addEventListener('click', function () {
+    if (rows.querySelectorAll('[data-row]').length >= MAX) return;
+    rows.appendChild(tpl.content.cloneNode(true));
+    update();
+  });
+  update();
+})();
+</script>
+{% endblock %}

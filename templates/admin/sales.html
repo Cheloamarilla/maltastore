@@ -1,0 +1,75 @@
+{% extends "admin/base.html" %}
+{% block title %}Ventas{% endblock %}
+{% block content %}
+<div class="actions between">
+  <h1>Ventas</h1>
+  <a class="btn big" href="/admin/ventas/nueva">+ Nueva venta</a>
+</div>
+
+<section class="card">
+  <form method="get" action="/admin/ventas" class="filters" role="search">
+    <div class="field"><label for="desde">Desde</label><input id="desde" name="desde" type="date" value="{{ f.desde }}"></div>
+    <div class="field"><label for="hasta">Hasta</label><input id="hasta" name="hasta" type="date" value="{{ f.hasta }}"></div>
+    <div class="field">
+      <label for="estado">Estado</label>
+      <select id="estado" name="estado">
+        <option value="">Todas</option>
+        <option value="completada"{% if f.estado == 'completada' %} selected{% endif %}>Completadas</option>
+        <option value="anulada"{% if f.estado == 'anulada' %} selected{% endif %}>Anuladas</option>
+      </select>
+    </div>
+    <div class="field"><label for="q">Cliente</label><input id="q" name="q" type="search" maxlength="100" value="{{ f.q }}"></div>
+    {% if user.role == 'admin' %}
+    <div class="field">
+      <label for="vendedor">Vendedor</label>
+      <select id="vendedor" name="vendedor">
+        <option value="">Todos</option>
+        {% for uid, name in sellers %}<option value="{{ uid }}"{% if f.vendedor == uid | string %} selected{% endif %}>{{ name }}</option>{% endfor %}
+      </select>
+    </div>
+    {% endif %}
+    <button class="btn" type="submit">Filtrar</button>
+  </form>
+  <p class="muted" role="status">{{ total }} venta{{ '' if total == 1 else 's' }}{% if pages > 1 %} · página {{ page }} de {{ pages }}{% endif %}</p>
+</section>
+
+<section class="card">
+  {% if rows %}
+  <div class="table-wrap">
+    <table class="grid list">
+      <caption class="sr">Ventas</caption>
+      <thead><tr>
+        <th scope="col">#</th><th scope="col">Fecha</th><th scope="col">Vendedor</th><th scope="col">Cliente</th>
+        <th scope="col">Prendas</th><th scope="col">Total</th><th scope="col">Descuento</th>
+        {% if user.role == 'admin' %}<th scope="col">Ganancia</th>{% endif %}
+        <th scope="col">Comprob.</th><th scope="col">Estado</th>
+      </tr></thead>
+      <tbody>
+      {% for r in rows %}
+        <tr{% if r.sale.status == 'anulada' %} class="voided"{% endif %}>
+          <th scope="row"><a href="/admin/ventas/{{ r.sale.id }}">#{{ r.sale.id }}</a></th>
+          <td>{{ r.when.strftime('%d/%m/%Y %H:%M') }}</td>
+          <td>{{ r.seller }}</td>
+          <td>{{ r.sale.customer or '—' }}</td>
+          <td class="left">{{ r.summary }}</td>
+          <td>Gs. {{ gs(r.total) }}</td>
+          <td>{{ r.discount }}</td>
+          {% if user.role == 'admin' %}<td>{% if r.uncosted %}sin costo{% else %}Gs. {{ gs(r.profit) }}{% endif %}</td>{% endif %}
+          <td>{{ r.receipts }}</td>
+          <td>{% if r.sale.status == 'anulada' %}<span class="chip off">anulada</span>{% else %}<span class="chip on">completada</span>{% endif %}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">No hay ventas con estos filtros.</p>
+  {% endif %}
+  {% if pages > 1 %}
+  <nav class="actions" aria-label="Paginación">
+    {% if page > 1 %}<a class="btn ghost" href="/admin/ventas?{{ qs }}{{ '&' if qs }}page={{ page - 1 }}">← Anterior</a>{% endif %}
+    {% if page < pages %}<a class="btn ghost" href="/admin/ventas?{{ qs }}{{ '&' if qs }}page={{ page + 1 }}">Siguiente →</a>{% endif %}
+  </nav>
+  {% endif %}
+</section>
+{% endblock %}

@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI, Request
 from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import Response
+from fastapi.responses import PlainTextResponse, Response
 from fastapi.exception_handlers import http_exception_handler
 from fastapi.staticfiles import StaticFiles
 from starlette.exceptions import HTTPException as StarletteHTTPException
@@ -14,7 +14,7 @@ from starlette.middleware.sessions import SessionMiddleware
 def create_app(session_factory=None) -> FastAPI:
     from app import config, models  # noqa: F401  (register tables on Base.metadata)
     from app.db import Base, SessionLocal, engine, get_db
-    from app.routers import admin_auth, admin_models, admin_stock, admin_users, public
+    from app.routers import admin_auth, admin_models, admin_sales, admin_stock, admin_users, public
     from app.security import LoginRateLimiter
     from app.services.users import bootstrap_admin
     from app.web import render
@@ -62,9 +62,14 @@ def create_app(session_factory=None) -> FastAPI:
 
     @application.middleware("http")
     async def no_store_for_admin(request: Request, call_next):
+        # Reject oversized uploads before Starlette spools the multipart body to disk.
+        declared = request.headers.get("content-length", "")
+        limit = (config.MAX_UPLOAD_MB * 4 + 1) * 1024 * 1024
+        if request.method == "POST" and declared.isdigit() and int(declared) > limit:
+            return PlainTextResponse("El archivo es demasiado grande", status_code=413)
         response = await call_next(request)
         if request.url.path == "/admin" or request.url.path.startswith("/admin/"):
-            response.headers["Cache-Control"] = "no-store"
+            response.headers.setdefault("Cache-Control", "no-store")  # receipts set "private, no-store"
         return response
 
     # Added last = outermost, so the session is available to the middleware/handlers above.
@@ -85,4 +90,6 @@ def create_app(session_factory=None) -> FastAPI:
     for module in (admin_stock, admin_models):
         application.include_router(module.page_router)
         application.include_router(module.router)
+    for router in (admin_sales.page_router, admin_sales.router, admin_sales.admin_router):
+        application.include_router(router)
     return application

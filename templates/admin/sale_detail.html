@@ -1,0 +1,93 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf_field %}
+{% block title %}Venta #{{ sale.id }}{% endblock %}
+{% block content %}
+<div class="actions between">
+  <h1>Venta #{{ sale.id }}
+    {% if sale.status == 'anulada' %}<span class="chip off">ANULADA</span>{% else %}<span class="chip on">completada</span>{% endif %}</h1>
+  <a class="btn ghost" href="/admin/ventas">← Ventas</a>
+</div>
+
+<section class="card">
+  <p>{{ when.strftime('%d/%m/%Y %H:%M') }} · Vendedor: <b>{{ seller }}</b> · Cliente: <b>{{ sale.customer or '—' }}</b> · Pago: <b>{{ sale.payment_method or '—' }}</b></p>
+  {% if sale.note %}<p class="muted">Nota: {{ sale.note }}</p>{% endif %}
+  {% if sale.status == 'anulada' %}
+  <p class="flash flash-error" role="status">Venta ANULADA{% if voided_at %} el {{ voided_at.strftime('%d/%m/%Y %H:%M') }}{% endif %}: las unidades volvieron al stock.</p>
+  {% endif %}
+  <div class="table-wrap">
+    <table class="grid list">
+      <caption class="sr">Prendas de la venta</caption>
+      <thead><tr>
+        <th scope="col">Prenda</th><th scope="col">Cant.</th><th scope="col">Precio</th><th scope="col">Lista</th>
+        <th scope="col">Descuento</th><th scope="col">Subtotal</th>
+        {% if user.role == 'admin' %}<th scope="col">Costo</th><th scope="col">Ganancia</th>{% endif %}
+      </tr></thead>
+      <tbody>
+      {% for r in items %}
+        <tr>
+          <th scope="row">{{ r.label }}</th>
+          <td>{{ r.item.qty }}</td>
+          <td>Gs. {{ gs(r.item.unit_price) }}</td>
+          <td>Gs. {{ gs(r.item.list_price) }}</td>
+          <td>{% if r.discount_pct %}Promo -{{ r.discount_pct }}%{% else %}A precio de lista{% endif %}</td>
+          <td>Gs. {{ gs(r.subtotal) }}</td>
+          {% if user.role == 'admin' %}
+          <td>{% if r.item.unit_cost is none %}sin costo{% else %}Gs. {{ gs(r.item.unit_cost) }}{% endif %}</td>
+          <td>{% if r.profit is none %}sin costo{% else %}Gs. {{ gs(r.profit) }}{% endif %}</td>
+          {% endif %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  <p><b>Total: Gs. {{ gs(total) }}</b> · Lista: Gs. {{ gs(list_total) }} · {{ discount }}</p>
+  {% if user.role == 'admin' %}
+  <p><b>Ganancia: {% if uncosted %}sin costo{% else %}Gs. {{ gs(profit) }}{% endif %}</b></p>
+  {% endif %}
+</section>
+
+<section class="card" aria-labelledby="comp">
+  <h2 id="comp">Comprobantes ({{ receipts | length }})</h2>
+  {% if receipts %}
+  <ul class="receipts">
+    {% for rc in receipts %}
+    <li>
+      {% if rc.content_type.startswith('image/') %}
+      <a href="/admin/comprobantes/{{ rc.id }}"><img src="/admin/comprobantes/{{ rc.id }}" alt="Comprobante: {{ rc.original_name }}" loading="lazy"></a>
+      {% else %}
+      <a class="btn ghost" href="/admin/comprobantes/{{ rc.id }}" target="_blank" rel="noopener">Ver PDF</a>
+      {% endif %}
+      <span class="muted">{{ rc.original_name }}</span>
+      {% if user.role == 'admin' %}
+      <form method="post" action="/admin/ventas/{{ sale.id }}/comprobantes/{{ rc.id }}/eliminar">
+        {{ csrf_field(request) }}
+        <button class="btn ghost" type="submit">Eliminar</button>
+      </form>
+      {% endif %}
+    </li>
+    {% endfor %}
+  </ul>
+  {% else %}
+  <p class="muted">Sin comprobantes.</p>
+  {% endif %}
+  {% if receipts | length < max_receipts %}
+  <form method="post" action="/admin/ventas/{{ sale.id }}/comprobantes" enctype="multipart/form-data" class="stack">
+    {{ csrf_field(request) }}
+    <label for="comprobantes">Agregar comprobantes (imagen o PDF)</label>
+    <input id="comprobantes" name="comprobantes" type="file" multiple required accept="image/png,image/jpeg,image/webp,application/pdf" capture="environment">
+    <button class="btn" type="submit">Subir</button>
+  </form>
+  {% endif %}
+</section>
+
+{% if user.role == 'admin' and sale.status == 'completada' %}
+<section class="card" aria-labelledby="anular">
+  <h2 id="anular">Anular venta</h2>
+  <form method="post" action="/admin/ventas/{{ sale.id }}/anular" class="stack">
+    {{ csrf_field(request) }}
+    <label class="check"><input type="checkbox" name="confirmar" value="on" required> Confirmo que quiero anular esta venta (el stock vuelve al inventario)</label>
+    <button class="btn ghost danger" type="submit">Anular venta</button>
+  </form>
+</section>
+{% endif %}
+{% endblock %}

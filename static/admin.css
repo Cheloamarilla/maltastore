@@ -80,3 +80,22 @@ details{border-top:1px solid var(--line);padding-top:10px}
 summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
 label.check{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
 label.check input{width:22px;min-height:22px}
+
+/* sales */
+.btn.big{min-height:52px;padding:0 28px;font-size:17px}
+.nav-cta{background:var(--acc);color:#14181a!important;font-weight:700}
+.actions.between{justify-content:space-between}
+.sale-row{border:1px solid var(--line);border-radius:16px;padding:14px;display:grid;gap:10px;min-width:0}
+.sale-row-nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sale-row label,#sale-form .field label{display:grid;gap:6px}
+.sale-row-info{font-size:14px}
+.sale-total{font-size:20px}
+input[type=file]{padding:10px 14px;height:auto}
+input[type=checkbox]{min-height:22px}
+table.list td.left{text-align:left;min-width:180px}
+table.list{min-width:720px}
+tr.voided{opacity:.6}
+.receipts{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.receipts li{display:grid;gap:8px;align-content:start;word-break:break-word}
+.receipts img{width:100%;max-height:220px;object-fit:cover;border-radius:12px;border:1px solid var(--line)}
+.btn.danger{color:var(--danger);border-color:var(--danger)}
