@@ -24,8 +24,8 @@ Branch: feat/cms. Stack: FastAPI + SQLAlchemy + Jinja (server-rendered). Money =
 - T3 S8,S6 inline: auth (scrypt, sessions, CSRF, roles), user admin, CLI bootstrap | commit: ebb63bb (done; independent verify run, 4 findings fixed, 140 tests green)
 - T4 S1,S5 inline: stock/models admin UI + public catalog from DB + sheet import script | commit: 20b31db (done, 226 tests, import dry-run on live sheet: 7 models, 125 units, 85 sales)
 - T5 S2,S4,S7,S9 inline: sales UI + receipt upload/serve (validated, auth-gated) | commit: 48d2d74 (done; independent verify run: no blockers; 302 tests)
-- T6 S3,S7 inline: dashboard/stats (revenue, list-price delta, promo impact, profit, stock value) | commit: pending
-- T7 S6 inline: docs/README, final checks, review | commit: pending
+- T6 S3,S7 inline: dashboard/stats (revenue, list-price delta, promo impact, profit, stock value) | commit: e95c118 (done, 326 tests; live e2e on real sheet data: panel/stock/nueva venta 200, visual check of panel and stock)
+- T7 S6 inline: docs/README, final checks, review | commit: see git log (README rewritten; 328 tests green)
 
 ## Log
 - L1 (user): "Podes hacer ahora un CMS, para poder controlar el stock desde una web administrativa? Asi dejamos atras el google sheets y lo tenemos todo en la web directamente. Tomando en cuenta poder agregar unidades a un modelo que ya tenemos, registrar las ventas y que se descuente del inventario, tener un panel donde ver los numeros y el profit, agregar capturas de comprobantes de pago. Un sitio robusto de gestion del emprendimiento."
@@ -33,3 +33,4 @@ Branch: feat/cms. Stack: FastAPI + SQLAlchemy + Jinja (server-rendered). Money =
 - L3 (evidence): T1+T2 delegated to gentle-ai-worker; pytest 29 passed. Slice boundary: redesign (e0e5fb6) and docs were separate commits; T1+T2 is one unit (~770 lines incl. tests) because model and services are inseparable. Later units are kept under ~400 lines each.
 - L4 (evidence): T3 independently verified (gentle-ai-verify, live probes): S6/S8 met; fixed session revocation (session_epoch), COOKIE_SECURE default, per-IP cap, admin 404 page. Known gaps for deploy: no DB migrations tool (new columns need ALTER TABLE), rate limiter is per process and keyed on client IP (needs proxy headers when deployed).
 - L5 (evidence): T4 committed 20b31db. T5 independently verified live (uploads, authz between sellers, oversell race 7/7 single-winner on SQLite). Added early 413 on oversized Content-Length. Open: Postgres row-lock path unexercised; proxy body-size cap needed at deploy; price 0 is allowed (gifts).
+- L6 (evidence): e2e on a scratch DB imported from the live sheet found a bug (bootstrap admin skipped when the sheet-import system user exists); fixed test-first (bootstrap now keys on 'no admin exists'). Final suite: 328 passed. .env.example was blocked by the safety policy; env vars are documented in README. Hosting note recorded in README: Amplify cannot run FastAPI.
