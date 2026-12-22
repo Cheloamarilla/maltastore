@@ -88,3 +88,17 @@ def test_bootstrap_runs_at_startup(monkeypatch, session_factory, db):
         pass
     db.expire_all()
     assert db.query(models.User).filter_by(username="root", role="admin").count() == 1
+
+
+def test_bootstrap_creates_admin_when_only_non_admin_users_exist(db, make_user):
+    # e.g. after the sheet import created its inactive system user
+    make_user("sheet-import", "vendedor")
+    assert svc.bootstrap_admin(db, {"ADMIN_USERNAME": "boss", "ADMIN_PASSWORD": "bootstrap-pass-1"}) is True
+    assert db.query(models.User).filter_by(username="boss", role="admin").count() == 1
+
+
+def test_bootstrap_noop_when_an_admin_already_exists(db, make_user):
+    make_user("root", "admin")
+    before = snapshot(db)
+    assert svc.bootstrap_admin(db, {"ADMIN_USERNAME": "boss", "ADMIN_PASSWORD": "bootstrap-pass-1"}) is False
+    assert snapshot(db) == before

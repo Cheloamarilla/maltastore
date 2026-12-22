@@ -83,11 +83,17 @@ def reset_password(db: Session, actor: User | None, target: User, password: str,
 
 
 def bootstrap_admin(db: Session, env: Mapping[str, str]) -> bool:
-    """Create the first admin from ADMIN_USERNAME/ADMIN_PASSWORD, only when there are no users."""
+    """Create the first admin from ADMIN_USERNAME/ADMIN_PASSWORD, only when no admin exists yet.
+
+    Non-admin users (e.g. the inactive `sheet-import` system user) do not block it.
+    An existing user with the same name is never overwritten.
+    """
     username, password = env.get("ADMIN_USERNAME"), env.get("ADMIN_PASSWORD")
     if not username or not password:
         return False
-    if db.query(User).count() > 0:
+    if db.query(User).filter(User.role == "admin").count() > 0:
+        return False
+    if db.query(User).filter(User.username == normalize_username(username)).count() > 0:
         return False
     try:
         create_user(db, None, username, "admin", password, audit_action="user.bootstrap")
