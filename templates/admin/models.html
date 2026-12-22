@@ -1,0 +1,22 @@
+{% extends "admin/base.html" %}
+{% block title %}Modelos{% endblock %}
+{% block content %}
+<h1>Modelos</h1>
+<p><a class="btn" href="/admin/modelos/nuevo">Nuevo modelo</a></p>
+<section class="card">
+  <ul class="rows">
+    {% for p in products %}
+    <li class="row">
+      <div class="who">
+        <b>{{ p.marca }} {{ p.prenda }}</b>
+        <span class="chip">Gs. {{ "{:,.0f}".format(p.precio_lista).replace(",", ".") }}</span>
+        <span class="chip {{ 'on' if p.published else 'off' }}">{{ 'publicado' if p.published else 'no publicado' }}</span>
+      </div>
+      <a class="btn ghost" href="/admin/modelos/{{ p.id }}">Editar<span class="sr"> {{ p.marca }} {{ p.prenda }}</span></a>
+    </li>
+    {% else %}
+    <li class="muted">Todavía no hay modelos.</li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

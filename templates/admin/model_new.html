@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf_field %}
+{% block title %}Nuevo modelo{% endblock %}
+{% block content %}
+<h1>Nuevo modelo</h1>
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+<section class="card">
+  <form method="post" action="/admin/modelos/nuevo" class="stack">
+    {{ csrf_field(request) }}
+    <label for="marca">Marca</label>
+    <input id="marca" name="marca" type="text" value="{{ marca or '' }}" maxlength="128" required>
+    <label for="prenda">Prenda</label>
+    <input id="prenda" name="prenda" type="text" value="{{ prenda or '' }}" maxlength="128" required>
+    <label for="precio">Precio de lista (Gs)</label>
+    <input id="precio" name="precio_lista" type="number" min="1" step="1" inputmode="numeric" value="{{ precio_lista or '' }}" required>
+    <label class="check"><input name="published" type="checkbox" value="1"{% if published %} checked{% endif %}> Publicado en el catálogo</label>
+    <h2>Colores</h2>
+    <p class="muted">Completá al menos un color. La imagen es opcional (URL http/https o link de Google Drive).</p>
+    {% for c, img in rows %}
+    <label for="color-{{ loop.index }}">Color {{ loop.index }}</label>
+    <input id="color-{{ loop.index }}" name="color" type="text" value="{{ c }}" maxlength="64">
+    <label for="imagen-{{ loop.index }}">Imagen del color {{ loop.index }}</label>
+    <input id="imagen-{{ loop.index }}" name="imagen" type="url" value="{{ img or '' }}" maxlength="500">
+    {% endfor %}
+    <button class="btn" type="submit">Crear modelo</button>
+  </form>
+</section>
+{% endblock %}

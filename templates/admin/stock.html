@@ -1,0 +1,104 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf_field %}
+{% block title %}Stock{% endblock %}
+{% block content %}
+<h1>Stock</h1>
+
+<section class="card">
+  <form method="get" action="/admin/stock" class="filters" role="search">
+    <div class="field">
+      <label for="q">Buscar marca o prenda</label>
+      <input id="q" name="q" type="search" value="{{ q }}" maxlength="100">
+    </div>
+    <div class="field">
+      <label for="marca">Marca</label>
+      <select id="marca" name="marca">
+        <option value="">Todas</option>
+        {% for m in marcas %}<option value="{{ m }}"{% if m == marca %} selected{% endif %}>{{ m }}</option>{% endfor %}
+      </select>
+    </div>
+    <button class="btn" type="submit">Filtrar</button>
+  </form>
+  <p class="muted" role="status">{{ cards | length }} resultado{{ '' if cards | length == 1 else 's' }}</p>
+</section>
+
+{% for card in cards %}
+{% set p = card.product %}
+<section class="card" aria-labelledby="m-{{ p.id }}">
+  <h2 id="m-{{ p.id }}">{{ p.marca }} {{ p.prenda }}
+    {% if not p.published %}<span class="chip off">no publicado</span>{% endif %}</h2>
+  <p class="muted">Precio de lista: Gs. {{ "{:,.0f}".format(p.precio_lista).replace(",", ".") }} · {{ card.total }} unidades</p>
+  {% if card.talles %}
+  <div class="table-wrap">
+    <table class="grid">
+      <caption class="sr">Stock de {{ p.marca }} {{ p.prenda }} por color y talle</caption>
+      <thead><tr><th scope="col">Color</th>{% for t in card.talles %}<th scope="col">{{ t }}</th>{% endfor %}</tr></thead>
+      <tbody>
+      {% for row in card.grid %}
+        <tr><th scope="row">{{ row.color }}</th>
+        {% for cell in row.cells %}
+          {% if cell is none %}<td class="none" aria-label="sin variante">—</td>
+          {% elif cell[1] <= 0 %}<td class="zero"><b>{{ cell[1] }}</b> <small>agotado</small></td>
+          {% elif cell[1] <= 1 %}<td class="low"><b>{{ cell[1] }}</b> <small>bajo</small></td>
+          {% else %}<td><b>{{ cell[1] }}</b></td>{% endif %}
+        {% endfor %}
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="muted">Todavía no hay unidades cargadas.</p>
+  {% endif %}
+
+  {% if user.role == 'admin' %}
+  <details>
+    <summary>Agregar unidades</summary>
+    <form method="post" action="/admin/stock/add" class="stack">
+      {{ csrf_field(request) }}
+      <input type="hidden" name="product_id" value="{{ p.id }}">
+      <label for="c-{{ p.id }}">Color existente</label>
+      <select id="c-{{ p.id }}" name="color">
+        <option value="">— elegir —</option>
+        {% for c in card.colors %}<option value="{{ c }}">{{ c }}</option>{% endfor %}
+      </select>
+      <label for="cn-{{ p.id }}">o color nuevo</label>
+      <input id="cn-{{ p.id }}" name="color_nuevo" type="text" maxlength="64" autocomplete="off">
+      <label for="t-{{ p.id }}">Talle</label>
+      <select id="t-{{ p.id }}" name="talle">
+        {% for t in sizes %}<option value="{{ t }}">{{ t }}</option>{% endfor %}
+        <option value="otro">Otro (escribir abajo)</option>
+      </select>
+      <label for="to-{{ p.id }}">Otro talle</label>
+      <input id="to-{{ p.id }}" name="talle_otro" type="text" maxlength="32" autocomplete="off">
+      <label for="q-{{ p.id }}">Cantidad (1 a 1000)</label>
+      <input id="q-{{ p.id }}" name="cantidad" type="number" min="1" max="1000" step="1" inputmode="numeric" required>
+      <label for="k-{{ p.id }}">Costo unitario en Gs (opcional)</label>
+      <input id="k-{{ p.id }}" name="costo" type="number" min="0" step="1" inputmode="numeric">
+      <label for="n-{{ p.id }}">Nota</label>
+      <input id="n-{{ p.id }}" name="nota" type="text" maxlength="500">
+      <button class="btn" type="submit">Agregar unidades</button>
+    </form>
+  </details>
+  {% if card.variants %}
+  <details>
+    <summary>Ajustar stock</summary>
+    <form method="post" action="/admin/stock/adjust" class="stack">
+      {{ csrf_field(request) }}
+      <input type="hidden" name="product_id" value="{{ p.id }}">
+      <label for="av-{{ p.id }}">Variante</label>
+      <select id="av-{{ p.id }}" name="variant_id" required>
+        {% for vid, color, talle, n in card.variants %}<option value="{{ vid }}">{{ color }} · {{ talle }} (hay {{ n }})</option>{% endfor %}
+      </select>
+      <label for="aj-{{ p.id }}">Ajuste (negativo o positivo)</label>
+      <input id="aj-{{ p.id }}" name="ajuste" type="number" step="1" inputmode="numeric" required>
+      <label for="an-{{ p.id }}">Nota (obligatoria)</label>
+      <input id="an-{{ p.id }}" name="nota" type="text" maxlength="500" required>
+      <button class="btn ghost" type="submit">Ajustar stock</button>
+    </form>
+  </details>
+  {% endif %}
+  {% endif %}
+</section>
+{% endfor %}
+{% endblock %}

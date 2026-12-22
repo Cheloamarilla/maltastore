@@ -5,10 +5,10 @@
   <h1>Hola, {{ user.username }}</h1>
   <p class="muted">Tu rol: <b>{{ user.role }}</b></p>
   <ul class="tiles">
-    <li><span class="tile soon" aria-disabled="true"><b>Stock</b><small>próximamente</small></span></li>
+    <li><a class="tile" href="/admin/stock"><b>Stock</b><small>Unidades por color y talle</small></a></li>
     <li><span class="tile soon" aria-disabled="true"><b>Ventas</b><small>próximamente</small></span></li>
     {% if user.role == 'admin' %}
-    <li><span class="tile soon" aria-disabled="true"><b>Modelos</b><small>próximamente</small></span></li>
+    <li><a class="tile" href="/admin/modelos"><b>Modelos</b><small>Catálogo, precios e imágenes</small></a></li>
     <li><span class="tile soon" aria-disabled="true"><b>Panel</b><small>próximamente</small></span></li>
     <li><a class="tile" href="/admin/usuarios"><b>Usuarios</b><small>Altas, bajas y contraseñas</small></a></li>
     {% endif %}

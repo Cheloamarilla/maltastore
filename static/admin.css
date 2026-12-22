@@ -65,3 +65,18 @@ form.inline input{width:200px}
   *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
   .btn:hover:not(:disabled){transform:none}
 }
+
+/* stock + models */
+.filters{display:flex;flex-wrap:wrap;gap:12px;align-items:end}
+.filters .field{display:grid;gap:6px;flex:1 1 200px}
+.table-wrap{overflow-x:auto}
+table.grid{border-collapse:collapse;width:100%;min-width:320px}
+table.grid th,table.grid td{padding:10px 12px;border-top:1px solid var(--line);text-align:center}
+table.grid th[scope=row]{text-align:left;font-weight:700}
+table.grid thead th{color:var(--mut);font-size:12px;letter-spacing:.12em;text-transform:uppercase}
+td.low{color:var(--acc)}td.zero{color:var(--danger)}td.none{color:var(--mut)}
+td small{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+details{border-top:1px solid var(--line);padding-top:10px}
+summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700}
+label.check{display:flex;align-items:center;gap:10px;text-transform:none;letter-spacing:0;font-size:16px;color:var(--ink)}
+label.check input{width:22px;min-height:22px}

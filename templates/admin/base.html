@@ -21,10 +21,10 @@
     {% if user %}
     <nav class="nav" aria-label="Principal">
       <a href="/admin"{% if active == 'home' %} aria-current="page"{% endif %}>Inicio</a>
-      <span class="soon" aria-disabled="true">Stock <small>próximamente</small></span>
+      <a href="/admin/stock"{% if active == 'stock' %} aria-current="page"{% endif %}>Stock</a>
       <span class="soon" aria-disabled="true">Ventas <small>próximamente</small></span>
       {% if user.role == 'admin' %}
-      <span class="soon" aria-disabled="true">Modelos <small>próximamente</small></span>
+      <a href="/admin/modelos"{% if active == 'models' %} aria-current="page"{% endif %}>Modelos</a>
       <span class="soon" aria-disabled="true">Panel <small>próximamente</small></span>
       <a href="/admin/usuarios"{% if active == 'users' %} aria-current="page"{% endif %}>Usuarios</a>
       {% endif %}

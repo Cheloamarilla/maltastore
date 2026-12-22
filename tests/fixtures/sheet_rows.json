@@ -1,0 +1,10 @@
+[
+  {"Prenda": "Remera", "Marca": "Nike", "Color": "Beige", "Talle": "M", "Precio de Lista": "220.000 Gs", "Ventas": "0", "Precio de Venta": "", "Vendedor": "", "Cliente": "", "Imagen": "https://drive.google.com/file/d/IMG1/view?usp=sharing"},
+  {"Prenda": "Remera", "Marca": "Nike", "Color": "BEIGE", "Talle": "M", "Precio de Lista": "220.000 Gs", "Ventas": "1", "Precio de Venta": "200000", "Vendedor": "Ana", "Cliente": "Juan", "Imagen": ""},
+  {"Prenda": "Remera", "Marca": "Nike", "Color": "#ffffff", "Talle": "L", "Precio de Lista": "220.000 Gs", "Ventas": "0", "Precio de Venta": "", "Vendedor": "", "Cliente": "", "Imagen": ""},
+  {"Prenda": "Remera", "Marca": "Nike", "Color": " beige ", "Talle": "L", "Precio de Lista": "precio?", "Ventas": "0", "Precio de Venta": "", "Vendedor": "", "Cliente": "", "Imagen": "javascript:alert(1)"},
+  {"Prenda": "Campera", "Marca": "Adidas", "Color": "Negro", "Talle": "S", "Precio de Lista": "350.000 Gs", "Ventas": "1", "Precio de Venta": "n/a", "Vendedor": "Luis", "Cliente": "", "Imagen": ""},
+  {"Prenda": "Campera", "Marca": "Adidas", "Color": "Negro", "Talle": "S", "Precio de Lista": "350.000 Gs", "Ventas": "0", "Precio de Venta": "", "Vendedor": "", "Cliente": "", "Imagen": ""},
+  {"Prenda": "Campera", "Marca": "Adidas", "Color": "Negro", "Talle": "XL", "Precio de Lista": "300.000 Gs", "Ventas": "0", "Precio de Venta": "", "Vendedor": "", "Cliente": "", "Imagen": ""},
+  {"undefined": "", "Prenda": "", "Marca": "", "Color": "", "Talle": ""}
+]

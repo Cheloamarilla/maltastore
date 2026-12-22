@@ -1,0 +1,28 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf_field %}
+{% block title %}{{ product.marca }} {{ product.prenda }}{% endblock %}
+{% block content %}
+<h1>{{ product.marca }} {{ product.prenda }}</h1>
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+<p><a href="/admin/modelos">← Volver a modelos</a></p>
+<section class="card">
+  <p class="muted">Los modelos no se borran: para sacarlo del catálogo, desmarcá «Publicado». Cambiar el precio no modifica ventas anteriores.</p>
+  <form method="post" action="/admin/modelos/{{ product.id }}" class="stack">
+    {{ csrf_field(request) }}
+    <label for="precio">Precio de lista (Gs)</label>
+    <input id="precio" name="precio_lista" type="number" min="1" step="1" inputmode="numeric" value="{{ product.precio_lista }}" required>
+    <label class="check"><input name="published" type="checkbox" value="1"{% if product.published %} checked{% endif %}> Publicado en el catálogo</label>
+    <h2>Colores</h2>
+    {% for c in colors %}
+    <label for="img-{{ c.id }}">Imagen de {{ c.color }}</label>
+    <input id="img-{{ c.id }}" name="imagen_{{ c.id }}" type="url" value="{{ c.image_url or '' }}" maxlength="500">
+    {% endfor %}
+    <h2>Agregar color</h2>
+    <label for="nc">Color nuevo</label>
+    <input id="nc" name="nuevo_color" type="text" maxlength="64">
+    <label for="ni">Imagen del color nuevo</label>
+    <input id="ni" name="nuevo_imagen" type="url" maxlength="500">
+    <button class="btn" type="submit">Guardar cambios</button>
+  </form>
+</section>
+{% endblock %}
