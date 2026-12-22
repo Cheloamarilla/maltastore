@@ -1,0 +1,52 @@
+{% extends "admin/base.html" %}
+{% from "admin/_macros.html" import csrf_field %}
+{% block title %}Usuarios{% endblock %}
+{% block content %}
+<h1>Usuarios</h1>
+{% if error %}<p class="flash flash-error" role="alert">{{ error }}</p>{% endif %}
+
+<section class="card">
+  <h2>Nuevo usuario</h2>
+  <form method="post" action="/admin/usuarios" class="stack">
+    {{ csrf_field(request) }}
+    <label for="new-username">Usuario</label>
+    <input id="new-username" name="username" type="text" value="{{ form_username or '' }}" minlength="3" maxlength="32" pattern="[a-zA-Z0-9_.\-]+" autocapitalize="none" spellcheck="false" required>
+    <label for="new-role">Rol</label>
+    <select id="new-role" name="role" required>
+      {% for r in roles %}<option value="{{ r }}"{% if form_role == r %} selected{% endif %}>{{ r }}</option>{% endfor %}
+    </select>
+    <label for="new-password">Contraseña (mínimo 10 caracteres)</label>
+    <input id="new-password" name="password" type="password" minlength="10" maxlength="128" autocomplete="new-password" required>
+    <button class="btn" type="submit">Crear usuario</button>
+  </form>
+</section>
+
+<section class="card">
+  <h2>Usuarios existentes</h2>
+  <ul class="rows">
+    {% for u in users %}
+    <li class="row">
+      <div class="who">
+        <b>{{ u.username }}</b>
+        <span class="chip">{{ u.role }}</span>
+        <span class="chip {{ 'on' if u.active else 'off' }}">{{ 'activo' if u.active else 'inactivo' }}</span>
+      </div>
+      <div class="actions">
+        <form method="post" action="/admin/usuarios/{{ u.id }}/toggle">
+          {{ csrf_field(request) }}
+          <button class="btn ghost" type="submit"{% if u.id == user.id %} disabled title="No podés desactivarte a vos mismo"{% endif %}>
+            {{ 'Desactivar' if u.active else 'Activar' }}<span class="sr"> a {{ u.username }}</span>
+          </button>
+        </form>
+        <form method="post" action="/admin/usuarios/{{ u.id }}/password" class="inline">
+          {{ csrf_field(request) }}
+          <label class="sr" for="pw-{{ u.id }}">Nueva contraseña para {{ u.username }}</label>
+          <input id="pw-{{ u.id }}" name="password" type="password" minlength="10" maxlength="128" placeholder="Nueva contraseña" autocomplete="new-password" required>
+          <button class="btn ghost" type="submit">Cambiar</button>
+        </form>
+      </div>
+    </li>
+    {% endfor %}
+  </ul>
+</section>
+{% endblock %}

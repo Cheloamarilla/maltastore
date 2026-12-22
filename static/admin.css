@@ -1,0 +1,67 @@
+:root{--bg:#14181a;--surf:#1d2326;--ink:#f1eee6;--mut:#a3adaf;--line:#2f383b;--acc:#e8c27a;--danger:#ff8f7d;--ok:#8fd19e;--ease:cubic-bezier(.2,.7,.1,1);
+  --display:"Montserrat","Helvetica Neue",Arial,sans-serif;--body:"Helvetica Neue",Arial,sans-serif}
+*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body);min-height:100vh}
+a{color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:3px}
+[hidden]{display:none!important}
+.skip{position:absolute;left:-999px;top:0}
+.skip:focus{left:12px;top:12px;background:#fff;color:#000;padding:10px 14px;z-index:10;border-radius:8px}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+header.top{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;padding:14px clamp(16px,4vw,48px);border-bottom:1px solid var(--line)}
+.brand-link{display:inline-flex;align-items:center;min-height:44px}
+.brand-link img{height:48px;width:auto;filter:invert(1)}
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav a,.nav .soon{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:0 14px;border:1px solid transparent;border-radius:12px;text-decoration:none;color:var(--ink)}
+.nav a:hover{border-color:var(--acc)}
+.nav a[aria-current=page]{background:var(--acc);color:#14181a;font-weight:700}
+.soon{color:var(--mut);cursor:not-allowed}
+.soon small{font-size:11px;letter-spacing:.08em;text-transform:uppercase}
+.session{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.who{color:var(--mut)}.who b{color:var(--ink)}
+
+main{max-width:960px;margin:0 auto;padding:28px clamp(16px,4vw,48px) 80px;display:grid;gap:20px}
+h1{font:900 clamp(26px,5vw,40px)/1.1 var(--display);letter-spacing:-.03em}
+h2{font:700 19px/1.25 var(--display);letter-spacing:-.02em;margin-bottom:12px}
+.muted{color:var(--mut)}
+.card{background:var(--surf);border:1px solid var(--line);border-radius:20px;padding:clamp(18px,3vw,28px);display:grid;gap:12px}
+.card.narrow{max-width:440px;margin:6vh auto 0;width:100%}
+
+.stack{display:grid;gap:10px}
+label{font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+input,select{min-height:44px;width:100%;padding:0 14px;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:12px;font:inherit}
+input:focus-visible,select:focus-visible{border-color:var(--acc)}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 20px;background:var(--acc);color:#14181a;border:1px solid var(--acc);border-radius:12px;font:inherit;font-weight:700;text-decoration:none;cursor:pointer;transition:transform .2s var(--ease),background .25s}
+.btn:hover:not(:disabled){transform:translateY(-2px)}
+.btn.ghost{background:transparent;color:var(--ink);border-color:var(--line);font-weight:400}
+.btn.ghost:hover:not(:disabled){border-color:var(--acc)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+
+.flash{padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--surf)}
+.flash-ok{border-color:var(--ok);color:var(--ok)}
+.flash-error{border-color:var(--danger);color:var(--danger)}
+
+.tiles{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.tile{display:grid;gap:2px;min-height:88px;padding:16px;border:1px solid var(--line);border-radius:16px;text-decoration:none;align-content:center}
+a.tile:hover{border-color:var(--acc)}
+.tile small{color:var(--mut)}
+
+.rows{list-style:none;padding:0;display:grid;gap:12px}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.row:first-child{border-top:0}
+.chip{display:inline-flex;align-items:center;min-height:28px;padding:0 10px;border:1px solid var(--line);border-radius:99px;font-size:12px;color:var(--mut);margin-left:6px}
+.chip.on{color:var(--ok);border-color:var(--ok)}.chip.off{color:var(--danger);border-color:var(--danger)}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+form.inline{display:flex;gap:8px;align-items:center}
+form.inline input{width:200px}
+
+@media (max-width:600px){
+  .row,.actions,form.inline{flex-direction:column;align-items:stretch}
+  form.inline input{width:100%}
+  .nav{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+  .btn:hover:not(:disabled){transform:none}
+}

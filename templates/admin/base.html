@@ -1,0 +1,46 @@
+{% from "admin/_macros.html" import csrf_field %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{% block title %}Admin{% endblock %} · Malta</title>
+  <link rel="icon" type="image/x-icon" href="{{ url_for('static', path='favicon.ico') }}">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', path='admin.css') }}">
+</head>
+<body>
+  <a class="skip" href="#contenido">Saltar al contenido</a>
+  <header class="top">
+    <a class="brand-link" href="/admin" aria-label="Malta, inicio del panel">
+      <img src="{{ url_for('static', path='logo_transp.png') }}" alt="Malta">
+    </a>
+    {% if user %}
+    <nav class="nav" aria-label="Principal">
+      <a href="/admin"{% if active == 'home' %} aria-current="page"{% endif %}>Inicio</a>
+      <span class="soon" aria-disabled="true">Stock <small>próximamente</small></span>
+      <span class="soon" aria-disabled="true">Ventas <small>próximamente</small></span>
+      {% if user.role == 'admin' %}
+      <span class="soon" aria-disabled="true">Modelos <small>próximamente</small></span>
+      <span class="soon" aria-disabled="true">Panel <small>próximamente</small></span>
+      <a href="/admin/usuarios"{% if active == 'users' %} aria-current="page"{% endif %}>Usuarios</a>
+      {% endif %}
+    </nav>
+    <form class="session" method="post" action="/admin/logout">
+      {{ csrf_field(request) }}
+      <span class="who"><b>{{ user.username }}</b> · {{ user.role }}</span>
+      <button class="btn ghost" type="submit">Salir</button>
+    </form>
+    {% endif %}
+  </header>
+  <main id="contenido" tabindex="-1">
+    {% for category, message in flashes %}
+    <p class="flash {{ 'flash-ok' if category == 'ok' else 'flash-error' }}" role="status">{{ message }}</p>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

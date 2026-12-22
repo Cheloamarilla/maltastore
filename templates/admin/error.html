@@ -1,0 +1,8 @@
+{% extends "admin/base.html" %}
+{% block title %}Error {{ status_code }}{% endblock %}
+{% block content %}
+<section class="card narrow">
+  <h1>{{ message }}</h1>
+  <p><a class="btn" href="/admin">Volver al inicio</a></p>
+</section>
+{% endblock %}
