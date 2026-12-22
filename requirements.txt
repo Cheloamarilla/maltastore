@@ -1,8 +1,10 @@
-# Dependencias mínimas para el proyecto Malta_Store
-# Recomendación: pincha versiones tras validar en tu entorno (ej. pip freeze > requirements.txt)
-fastapi
-uvicorn[standard]
-flask
-requests
-httpx
-jinja2
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
+requests==2.34.2
+httpx==0.29.0
+jinja2==3.1.6
+sqlalchemy==2.1.10
+itsdangerous==2.2.0
+python-multipart==0.0.37
+psycopg[binary]==3.3.10
+pytest==9.2.0

@@ -23,3 +23,8 @@ __pycache__/
 
 # Ignore python egg info
 *.egg-info/
+
+# Malta CMS runtime data
+malta.db
+uploads/
+.pytest_cache/
