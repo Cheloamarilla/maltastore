@@ -22,8 +22,8 @@ Branch: feat/cms. Stack: FastAPI + SQLAlchemy + Jinja (server-rendered). Money =
 - T1 S5,S6 inline: foundation (config, db, models, deps pinned, app factory keeping `main:app`) | commit: fa392e3 (done)
 - T2 S1,S2,S7 inline, test-first: inventory + sales services (stock calc, add units, sale decrement, oversell guard, void, avg cost) | commit: fa392e3 (done, 29 tests green)
 - T3 S8,S6 inline: auth (scrypt, sessions, CSRF, roles), user admin, CLI bootstrap | commit: ebb63bb (done; independent verify run, 4 findings fixed, 140 tests green)
-- T4 S1,S5 inline: stock/models admin UI + public catalog from DB + sheet import script | commit: pending
-- T5 S2,S4,S7,S9 inline: sales UI + receipt upload/serve (validated, auth-gated) | commit: pending (Risk item 2)
+- T4 S1,S5 inline: stock/models admin UI + public catalog from DB + sheet import script | commit: 20b31db (done, 226 tests, import dry-run on live sheet: 7 models, 125 units, 85 sales)
+- T5 S2,S4,S7,S9 inline: sales UI + receipt upload/serve (validated, auth-gated) | commit: 48d2d74 (done; independent verify run: no blockers; 302 tests)
 - T6 S3,S7 inline: dashboard/stats (revenue, list-price delta, promo impact, profit, stock value) | commit: pending
 - T7 S6 inline: docs/README, final checks, review | commit: pending
 
@@ -32,3 +32,4 @@ Branch: feat/cms. Stack: FastAPI + SQLAlchemy + Jinja (server-rendered). Money =
 - L2 (user answers): DB: "Quiero desplegarlo con AWS amplify, creo que es una alternativa gratuita a supabase o algo asi.. y tambien hosting"; receipts: "Disco del servidor"; cost: "Hay veces que hacemos ventas con promociones o precios diferenciales, estaria bueno poder meter el modelo y el precio de venta de cada uno. El dashboard si puede tener el promedio de ganancias estimadas en cuanto a precio de lista, pero que muestre la diferencia por las promociones y demas"; users: "Varios usuarios con rol (admin y vendedor)".
 - L3 (evidence): T1+T2 delegated to gentle-ai-worker; pytest 29 passed. Slice boundary: redesign (e0e5fb6) and docs were separate commits; T1+T2 is one unit (~770 lines incl. tests) because model and services are inseparable. Later units are kept under ~400 lines each.
 - L4 (evidence): T3 independently verified (gentle-ai-verify, live probes): S6/S8 met; fixed session revocation (session_epoch), COOKIE_SECURE default, per-IP cap, admin 404 page. Known gaps for deploy: no DB migrations tool (new columns need ALTER TABLE), rate limiter is per process and keyed on client IP (needs proxy headers when deployed).
+- L5 (evidence): T4 committed 20b31db. T5 independently verified live (uploads, authz between sellers, oversell race 7/7 single-winner on SQLite). Added early 413 on oversized Content-Length. Open: Postgres row-lock path unexercised; proxy body-size cap needed at deploy; price 0 is allowed (gifts).
