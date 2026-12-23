@@ -20,6 +20,7 @@ def create_app(session_factory=None) -> FastAPI:
     from app.web import render
 
     secret_key = config.resolve_secret_key()  # raises outside dev when missing
+    config.validate_storage()
     factory = session_factory or SessionLocal
     bind = factory.kw.get("bind") or engine
 

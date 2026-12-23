@@ -4,8 +4,13 @@ import os
 import re
 import secrets as _random
 from dataclasses import dataclass
+from functools import lru_cache
 from pathlib import Path
 from typing import Protocol
+
+import boto3
+from botocore.config import Config as BotoConfig
+from botocore.exceptions import BotoCoreError, ClientError
 
 from app import config
 
@@ -69,14 +74,79 @@ class LocalDiskStorage:
             pass
 
 
+class S3Storage:
+    """S3-compatible object storage (Supabase Storage, MinIO, AWS...). One private bucket; receipts and
+    product photos live under separate key prefixes. Names are validated exactly like the disk backend,
+    so a caller-supplied name can never escape its prefix."""
+
+    def __init__(self, client, bucket: str, prefix: str, exts: tuple[str, ...] = ("png", "jpg", "webp", "pdf")):
+        self.client, self.bucket, self.prefix, self.exts = client, bucket, prefix, exts
+
+    def _key(self, stored_name: str) -> str:
+        if (not isinstance(stored_name, str) or not STORED_NAME_RE.fullmatch(stored_name)
+                or stored_name.rsplit(".", 1)[1] not in self.exts):
+            raise FileNotFoundError(stored_name)
+        return f"{self.prefix}/{stored_name}"
+
+    def save(self, data: bytes, ext: str) -> str:
+        if ext not in self.exts:
+            raise ValueError("extensión no permitida")
+        name = f"{_random.token_hex(16)}.{ext}"
+        try:
+            self.client.put_object(Bucket=self.bucket, Key=self._key(name), Body=data)
+        except (BotoCoreError, ClientError) as exc:
+            raise OSError(f"no se pudo guardar el archivo: {exc}") from exc
+        return name
+
+    def read(self, stored_name: str) -> bytes:
+        key = self._key(stored_name)
+        try:
+            return self.client.get_object(Bucket=self.bucket, Key=key)["Body"].read()
+        except ClientError as exc:
+            if exc.response.get("Error", {}).get("Code") in ("NoSuchKey", "404", "NotFound"):
+                raise FileNotFoundError(stored_name) from exc
+            raise OSError(f"no se pudo leer el archivo: {exc}") from exc
+        except BotoCoreError as exc:
+            raise OSError(f"no se pudo leer el archivo: {exc}") from exc
+
+    def delete(self, stored_name: str) -> None:
+        key = self._key(stored_name)
+        try:
+            self.client.delete_object(Bucket=self.bucket, Key=key)  # idempotent on S3
+        except (BotoCoreError, ClientError) as exc:
+            raise OSError(f"no se pudo borrar el archivo: {exc}") from exc
+
+
+@lru_cache(maxsize=1)
+def _cached_client():
+    return boto3.client(
+        "s3", endpoint_url=config.S3_ENDPOINT_URL or None, region_name=config.S3_REGION,
+        aws_access_key_id=config.S3_ACCESS_KEY_ID, aws_secret_access_key=config.S3_SECRET_ACCESS_KEY,
+        config=BotoConfig(signature_version="s3v4", s3={"addressing_style": "path"},
+                          connect_timeout=5, read_timeout=15, retries={"max_attempts": 2}))
+
+
+def _s3_client():
+    return _cached_client()
+
+
+def _build(prefix: str, exts: tuple[str, ...]) -> ReceiptStorage:
+    backend = config.STORAGE_BACKEND
+    if backend == "local":
+        return LocalDiskStorage(Path(config.UPLOAD_DIR) / prefix, exts=exts)
+    if backend == "s3":
+        return S3Storage(_s3_client(), config.S3_BUCKET, prefix, exts)
+    raise RuntimeError(f"STORAGE_BACKEND desconocido: {backend!r} (usar 'local' o 's3')")
+
+
 def get_storage() -> ReceiptStorage:
-    """FastAPI dependency; tests override it with a tmp_path storage."""
-    return LocalDiskStorage(Path(config.UPLOAD_DIR) / "receipts")
+    """FastAPI dependency for private receipts; tests override it with a tmp_path storage."""
+    return _build("receipts", ("png", "jpg", "webp", "pdf"))
 
 
 def get_product_storage() -> ReceiptStorage:
-    """FastAPI dependency for public product photos (UPLOAD_DIR/products, images only)."""
-    return LocalDiskStorage(Path(config.UPLOAD_DIR) / "products", exts=IMAGE_EXTS)
+    """FastAPI dependency for public product photos (images only)."""
+    return _build("products", IMAGE_EXTS)
 
 
 def get_max_image_bytes() -> int:

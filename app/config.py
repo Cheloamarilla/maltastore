@@ -17,6 +17,12 @@ def normalize_database_url(url: str) -> str:
 DATABASE_URL = normalize_database_url(os.environ.get("DATABASE_URL", "sqlite:///./malta.db"))
 APP_ENV = os.environ.get("APP_ENV", "dev")
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "./uploads")
+STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local")  # local | s3
+S3_BUCKET = os.environ.get("S3_BUCKET", "")
+S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL", "")
+S3_REGION = os.environ.get("S3_REGION", "us-east-1")
+S3_ACCESS_KEY_ID = os.environ.get("S3_ACCESS_KEY_ID", "")
+S3_SECRET_ACCESS_KEY = os.environ.get("S3_SECRET_ACCESS_KEY", "")
 MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "8"))
 
 SESSION_MAX_AGE = 12 * 60 * 60  # 12h
@@ -38,3 +44,16 @@ def cookie_secure(env: Mapping[str, str] | None = None) -> bool:
     env = os.environ if env is None else env
     default = "false" if env.get("APP_ENV", "dev") == "dev" else "true"
     return env.get("COOKIE_SECURE", default).strip().lower() in {"1", "true", "yes", "on"}
+
+
+def validate_storage(env: Mapping[str, str] | None = None) -> None:
+    """Fail at startup (not on the first upload) when the storage settings are unusable."""
+    env = os.environ if env is None else env
+    backend = env.get("STORAGE_BACKEND", "local")
+    if backend == "local":
+        return
+    if backend != "s3":
+        raise RuntimeError(f"STORAGE_BACKEND desconocido: {backend!r} (usar 'local' o 's3')")
+    missing = [k for k in ("S3_BUCKET", "S3_ENDPOINT_URL", "S3_ACCESS_KEY_ID", "S3_SECRET_ACCESS_KEY") if not env.get(k)]
+    if missing:
+        raise RuntimeError("Con STORAGE_BACKEND=s3 faltan: " + ", ".join(missing))
