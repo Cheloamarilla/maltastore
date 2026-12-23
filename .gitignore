@@ -28,3 +28,4 @@ __pycache__/
 malta.db
 uploads/
 .pytest_cache/
+backups/

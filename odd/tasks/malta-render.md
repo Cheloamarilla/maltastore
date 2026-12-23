@@ -16,7 +16,7 @@ Branch: feat/cms (continuing). Nothing here is verified on a real Render account
 - T5 S1,S3 inline: storage adapters (S3-compatible), receipts private, photos public | commit: see git log (impl done: S3Storage + STORAGE_BACKEND/S3_* env + startup validation; 401 pass on sqlite and pg16; real HTTP probe against moto_server OK; NOT tested against Supabase itself; independent verify run: no blockers; follow-up commit logs storage outages on read and fixes the 'disco' flash; KNOWN GAP: S3 failure on model create/edit returns 500 (no data written)) (Risk item 2: independent verify)
 - T6 S1 inline: Render start command, env, proxy/IP handling | commit: see git log (done: render.yaml (free plan), .python-version 3.14, Procfile+start cmd use --no-proxy-headers, TRUSTED_PROXY_HOPS client-IP parsing for the rate limiter, 413 pass; boot verified locally with APP_ENV=production on pg16 + s3(moto server). Render facts from explore: Procfile NOT read, no pre-deploy on free -> migrations at app start, Python 3.14 supported, card not required. UNCONFIRMED: how many XFF entries Render adds (hops=1 is the fail-safe default; verify in T9), Blueprint without card)
 - T7 S2 user: external ping monitor | pending (user action)
-- T8 S1 inline: backups + restore procedure, README | commit: pending
+- T8 S1,S3 inline: backups + restore procedure, README | commit: see git log (done: scripts/backup.sh tested dump/restore roundtrip on pg16; README Render section; 413 pass; nothing tested on Neon/Supabase/Render)
 - T9 S1 user: real deploy checks on the owner's Render account | pending (user action)
 
 ## Log
