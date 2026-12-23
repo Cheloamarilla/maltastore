@@ -179,9 +179,10 @@ def main(argv: list[str] | None = None, session_factory=None) -> int:
     parser.add_argument("--dry-run", action="store_true", help="muestra los totales sin escribir nada")
     args = parser.parse_args(argv)
     if session_factory is None:
-        from app.db import Base, SessionLocal, engine
+        from app import migrate
+        from app.db import SessionLocal, engine
 
-        Base.metadata.create_all(engine)
+        migrate.upgrade(engine)
         session_factory = SessionLocal
     try:
         items = load_rows(args.file)

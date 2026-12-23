@@ -12,8 +12,8 @@ from starlette.middleware.sessions import SessionMiddleware
 
 
 def create_app(session_factory=None) -> FastAPI:
-    from app import config, models  # noqa: F401  (register tables on Base.metadata)
-    from app.db import Base, SessionLocal, engine, get_db
+    from app import config, migrate, models  # noqa: F401  (register tables on Base.metadata)
+    from app.db import SessionLocal, engine, get_db
     from app.routers import admin_auth, admin_models, admin_panel, admin_sales, admin_stock, admin_users, public
     from app.security import LoginRateLimiter
     from app.services.users import bootstrap_admin
@@ -25,7 +25,7 @@ def create_app(session_factory=None) -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_app: FastAPI):
-        Base.metadata.create_all(bind)
+        migrate.upgrade(bind)
         with factory() as db:
             bootstrap_admin(db, os.environ)
         yield

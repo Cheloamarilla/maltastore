@@ -27,9 +27,10 @@ def main(argv=None, getpass_fn=getpass.getpass, session_factory=None) -> int:
 
     if session_factory is None:
         from app import models  # noqa: F401
-        from app.db import Base, SessionLocal, engine
+        from app import migrate
+        from app.db import SessionLocal, engine
 
-        Base.metadata.create_all(engine)
+        migrate.upgrade(engine)
         session_factory = SessionLocal
 
     password = _ask_password(getpass_fn)

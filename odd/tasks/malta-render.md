@@ -12,7 +12,7 @@ Branch: feat/cms (continuing). Nothing here is verified on a real Render account
 - T1 S2 inline, test-first: GET /health | commit: 40f9881 (done, 374 tests)
 - T2 S1 inline, test-first: normalize DATABASE_URL for psycopg3 | commit: 40f9881 (done, 378 tests)
 - T3 S1 inline: run full suite against Postgres in Docker, fix differences | commit: see git log (done: 378 passed on postgres:16 via TEST_DATABASE_URL, dialect confirmed; NOT covered: concurrent oversell/row-lock race)
-- T4 S1 inline: Alembic baseline migration, run on deploy | commit: pending
+- T4 S1 inline: Alembic baseline migration, run on deploy | commit: see git log (done: baseline 0001; app start/CLI/import now call migrate.upgrade; legacy create_all DBs are stamped; 382 pass on sqlite and postgres; real boot on empty pg16 created tables + admin)
 - T5 S1,S3 inline: storage adapters (S3-compatible), receipts private, photos public | commit: pending (Risk item 1/2: independent verify)
 - T6 S1 inline: Render start command, env, proxy/IP handling | commit: pending
 - T7 S2 user: external ping monitor | pending (user action)
