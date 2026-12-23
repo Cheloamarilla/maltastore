@@ -120,7 +120,10 @@ def serve_receipt(receipt_id: int, user: User = Depends(require_user), db: Sessi
     _visible_sale(db, user, receipt.sale_id)
     try:
         data = storage.read(receipt.stored_name)
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="El archivo del comprobante no está disponible")
     except OSError:
+        logger.exception("receipt %s could not be read from storage", receipt_id)  # outage, not a missing file
         raise HTTPException(status_code=404, detail="El archivo del comprobante no está disponible")
     return Response(
         content=data,
@@ -223,7 +226,7 @@ def delete_receipt(request: Request, sale_id: int, receipt_id: int, user: User =
         storage.delete(stored_name)
     except Exception:  # noqa: BLE001
         logger.exception("could not delete receipt file %s", stored_name)
-        flash(request, "Comprobante eliminado, pero el archivo no pudo borrarse del disco", "error")
+        flash(request, "Comprobante eliminado, pero el archivo no pudo borrarse del almacenamiento", "error")
     else:
         flash(request, "Comprobante eliminado")
     return RedirectResponse(f"{SALES_URL}/{sale_id}", status_code=303)

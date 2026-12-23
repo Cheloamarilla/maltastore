@@ -1,3 +1,4 @@
+import logging
 import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
@@ -9,6 +10,7 @@ from app.db import get_db
 from app.services.catalog import build_catalog, inventory_rows
 from app.storage import IMAGE_TYPES, ReceiptStorage, get_product_storage
 
+logger = logging.getLogger("malta.public")
 router = APIRouter()
 
 templates = Jinja2Templates(directory="templates")
@@ -43,7 +45,10 @@ def product_photo(name: str, storage: ReceiptStorage = Depends(get_product_stora
         raise HTTPException(status_code=404, detail="No encontrado")
     try:
         data = storage.read(name)
-    except (FileNotFoundError, OSError):
+    except FileNotFoundError:
+        raise HTTPException(status_code=404, detail="No encontrado")
+    except OSError:
+        logger.exception("product photo %s could not be read from storage", name)  # outage, not a missing file
         raise HTTPException(status_code=404, detail="No encontrado")
     return Response(content=data, media_type=IMAGE_TYPES[match.group(1)], headers={
         "X-Content-Type-Options": "nosniff",

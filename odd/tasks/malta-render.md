@@ -13,7 +13,7 @@ Branch: feat/cms (continuing). Nothing here is verified on a real Render account
 - T2 S1 inline, test-first: normalize DATABASE_URL for psycopg3 | commit: 40f9881 (done, 378 tests)
 - T3 S1 inline: run full suite against Postgres in Docker, fix differences | commit: see git log (done: 378 passed on postgres:16 via TEST_DATABASE_URL, dialect confirmed; NOT covered: concurrent oversell/row-lock race)
 - T4 S1 inline: Alembic baseline migration, run on deploy | commit: see git log (done: baseline 0001; app start/CLI/import now call migrate.upgrade; legacy create_all DBs are stamped; 382 pass on sqlite and postgres; real boot on empty pg16 created tables + admin)
-- T5 S1,S3 inline: storage adapters (S3-compatible), receipts private, photos public | commit: see git log (impl done: S3Storage + STORAGE_BACKEND/S3_* env + startup validation; 401 pass on sqlite and pg16; real HTTP probe against moto_server OK; NOT tested against Supabase itself; independent verify pending) (Risk item 2: independent verify)
+- T5 S1,S3 inline: storage adapters (S3-compatible), receipts private, photos public | commit: see git log (impl done: S3Storage + STORAGE_BACKEND/S3_* env + startup validation; 401 pass on sqlite and pg16; real HTTP probe against moto_server OK; NOT tested against Supabase itself; independent verify run: no blockers; follow-up commit logs storage outages on read and fixes the 'disco' flash; KNOWN GAP: S3 failure on model create/edit returns 500 (no data written)) (Risk item 2: independent verify)
 - T6 S1 inline: Render start command, env, proxy/IP handling | commit: pending
 - T7 S2 user: external ping monitor | pending (user action)
 - T8 S1 inline: backups + restore procedure, README | commit: pending

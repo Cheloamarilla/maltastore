@@ -48,3 +48,21 @@ def test_product_photo_is_stored_in_s3_and_public(client, admin, db, bucket):
     got = client.get(f"/media/products/{name}")
     assert got.status_code == 200 and got.content == PNG
     assert "immutable" in got.headers["cache-control"]
+
+
+def test_storage_outage_is_logged_not_mistaken_for_a_missing_file(app, client, seller, db, prod, bucket, caplog):
+    sell(client, db, prod, files=[("pago.png", PNG, "image/png")])
+    rec = db.query(models.Receipt).one()
+    app.dependency_overrides[get_storage] = lambda: S3Storage(bucket, "no-such-bucket", "receipts")
+    with caplog.at_level("ERROR"):
+        assert client.get(f"/admin/comprobantes/{rec.id}").status_code == 404
+    assert "could not be read from storage" in caplog.text
+
+
+def test_missing_object_is_a_plain_404_without_error_log(client, seller, db, prod, bucket, caplog):
+    sell(client, db, prod, files=[("pago.png", PNG, "image/png")])
+    rec = db.query(models.Receipt).one()
+    bucket.delete_object(Bucket=BUCKET, Key=f"receipts/{rec.stored_name}")
+    with caplog.at_level("ERROR"):
+        assert client.get(f"/admin/comprobantes/{rec.id}").status_code == 404
+    assert "could not be read" not in caplog.text
