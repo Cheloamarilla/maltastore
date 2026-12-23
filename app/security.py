@@ -229,3 +229,19 @@ class LoginRateLimiter:
 
 def lookup_user(db: Session, username: str) -> User | None:
     return db.query(User).filter(func.lower(User.username) == username.strip().lower()).first()
+
+
+def client_ip(request) -> str:
+    """Client address for rate limiting. Behind N trusted proxies, each appends the address it saw to
+    X-Forwarded-For, so the Nth entry from the right is the real client; anything further left is
+    client-controlled and ignored. With 0 trusted proxies the header is never read."""
+    from app import config
+
+    direct = request.client.host if request.client else "unknown"
+    hops = config.TRUSTED_PROXY_HOPS
+    if hops <= 0:
+        return direct
+    parts = [p.strip() for p in request.headers.get("x-forwarded-for", "").split(",") if p.strip()]
+    if not parts:
+        return direct
+    return parts[max(len(parts) - hops, 0)]

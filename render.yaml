@@ -1,0 +1,30 @@
+# Render Blueprint for the free plan (no card). Values marked sync:false are entered in the dashboard.
+# Credentials and the signing key are NOT listed here on purpose: add them by hand in the dashboard
+# (see README, Render section).
+# Migrations run when the app starts (the free plan has no pre-deploy command).
+services:
+  - type: web
+    name: maltastore
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    # --no-proxy-headers: the app reads X-Forwarded-For itself (TRUSTED_PROXY_HOPS) instead of trusting every entry.
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT --no-proxy-headers
+    healthCheckPath: /health
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: TRUSTED_PROXY_HOPS
+        value: "1"
+      - key: STORAGE_BACKEND
+        value: s3
+      - key: DATABASE_URL
+        sync: false
+      - key: S3_ENDPOINT_URL
+        sync: false
+      - key: S3_BUCKET
+        sync: false
+      - key: S3_REGION
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false

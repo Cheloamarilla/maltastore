@@ -17,6 +17,16 @@ def normalize_database_url(url: str) -> str:
 DATABASE_URL = normalize_database_url(os.environ.get("DATABASE_URL", "sqlite:///./malta.db"))
 APP_ENV = os.environ.get("APP_ENV", "dev")
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "./uploads")
+def parse_proxy_hops(env: Mapping[str, str] | None = None) -> int:
+    """How many reverse proxies in front of the app append to X-Forwarded-For (0 = none, header ignored)."""
+    env = os.environ if env is None else env
+    raw = env.get("TRUSTED_PROXY_HOPS", "0").strip()
+    if not raw.isdigit():
+        raise RuntimeError(f"TRUSTED_PROXY_HOPS debe ser un entero >= 0, no {raw!r}")
+    return int(raw)
+
+
+TRUSTED_PROXY_HOPS = parse_proxy_hops()
 STORAGE_BACKEND = os.environ.get("STORAGE_BACKEND", "local")  # local | s3
 S3_BUCKET = os.environ.get("S3_BUCKET", "")
 S3_ENDPOINT_URL = os.environ.get("S3_ENDPOINT_URL", "")

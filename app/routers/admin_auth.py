@@ -5,6 +5,7 @@ from sqlalchemy.orm import Session
 from app.db import get_db
 from app.models import User
 from app.security import (
+    client_ip,
     LoginRateLimiter,
     current_user,
     dummy_hash,
@@ -28,8 +29,7 @@ def _limiter(request: Request) -> LoginRateLimiter:
     return request.app.state.login_limiter
 
 
-def _client_ip(request: Request) -> str:
-    return request.client.host if request.client else "unknown"
+_client_ip = client_ip
 
 
 @router.get("/admin/login")

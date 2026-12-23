@@ -333,3 +333,18 @@ def test_non_admin_validation_errors_stay_json_422(app, client):
 
     r = client.get("/probe/abc")
     assert r.status_code == 422 and r.headers["content-type"].startswith("application/json")
+
+
+def test_behind_one_proxy_spoofed_forwarded_for_cannot_dodge_the_limit(app, make_user, monkeypatch):
+    from app import config
+
+    monkeypatch.setattr(config, "TRUSTED_PROXY_HOPS", 1)
+    make_user("ana", "admin")
+    c = TestClient(app, follow_redirects=False, client=("10.0.0.1", 1))
+    for i in range(5):  # attacker rotates the leftmost (client-controlled) entry; the proxy appended the real one
+        c.headers["X-Forwarded-For"] = f"9.9.9.{i}, 7.7.7.7"
+        assert do_login(c, "ana", "bad-password-x").status_code == 401
+    c.headers["X-Forwarded-For"] = "9.9.9.99, 7.7.7.7"
+    assert do_login(c, "ana", PASSWORD).status_code == 429
+    c.headers["X-Forwarded-For"] = "8.8.8.8"  # a different real client
+    assert do_login(c, "ana", PASSWORD).status_code == 303
