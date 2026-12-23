@@ -1,3 +1,4 @@
+import os
 import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import sessionmaker
@@ -9,13 +10,22 @@ from app import models
 
 @pytest.fixture()
 def engine():
-    eng = create_engine(
-        "sqlite://",
-        connect_args={"check_same_thread": False},
-        poolclass=StaticPool,
-    )
+    """In-memory SQLite by default; set TEST_DATABASE_URL to run the suite on another database
+    (for example Postgres). That database is wiped and recreated for every test."""
+    url = os.environ.get("TEST_DATABASE_URL")
+    if url:
+        from app.config import normalize_database_url
+
+        eng = create_engine(normalize_database_url(url))
+        Base.metadata.drop_all(eng)
+    else:
+        eng = create_engine("sqlite://", connect_args={"check_same_thread": False}, poolclass=StaticPool)
     Base.metadata.create_all(eng)
     yield eng
+    if url:
+        eng.dispose()
+        eng = create_engine(normalize_database_url(url))
+        Base.metadata.drop_all(eng)
     eng.dispose()
 
 
