@@ -1,0 +1,23 @@
+# Malta Render deploy: free hosting without a card
+Make the CMS deployable on Render (free) + Neon Postgres + external object storage. Plan: docs/deploy-render-plan.md.
+Branch: feat/cms (continuing). Nothing here is verified on a real Render account until T9.
+
+## Specs
+- S1 "Confirmas que funciona bien con render?" (must be proven: Postgres, storage, deploy)
+- S2 "se puede configurar el ping para evitar ese minuto de espera?" (/health for an external pinger)
+- S3 "Lo que tengo miedo es que me venga un recargo de la nada a la tarjeta" (no card anywhere; nothing that needs a paid feature)
+- S4 "dale, vamos con esa" (implement docs/deploy-render-plan.md)
+
+## Tasks
+- T1 S2 inline, test-first: GET /health | commit: pending
+- T2 S1 inline, test-first: normalize DATABASE_URL for psycopg3 | commit: pending
+- T3 S1 inline: run full suite against Postgres in Docker, fix differences | commit: pending
+- T4 S1 inline: Alembic baseline migration, run on deploy | commit: pending
+- T5 S1,S3 inline: storage adapters (S3-compatible), receipts private, photos public | commit: pending (Risk item 1/2: independent verify)
+- T6 S1 inline: Render start command, env, proxy/IP handling | commit: pending
+- T7 S2 user: external ping monitor | pending (user action)
+- T8 S1 inline: backups + restore procedure, README | commit: pending
+- T9 S1 user: real deploy checks on the owner's Render account | pending (user action)
+
+## Log
+L1 "dale, vamos con esa" (after: "Guarda el plan para render en un .md para implementarlo cuando tenga tokens")

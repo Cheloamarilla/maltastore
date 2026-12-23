@@ -53,3 +53,13 @@ def test_cookie_secure_defaults_by_env():
     assert config.cookie_secure({"APP_ENV": "prod"}) is True
     assert config.cookie_secure({"APP_ENV": "prod", "COOKIE_SECURE": "false"}) is False
     assert config.cookie_secure({"APP_ENV": "dev", "COOKIE_SECURE": "true"}) is True
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("postgres://u:p@h/db", "postgresql+psycopg://u:p@h/db"),
+    ("postgresql://u:p@h/db?sslmode=require", "postgresql+psycopg://u:p@h/db?sslmode=require"),
+    ("postgresql+psycopg://u:p@h/db", "postgresql+psycopg://u:p@h/db"),
+    ("sqlite:///./malta.db", "sqlite:///./malta.db"),
+])
+def test_normalize_database_url(raw, expected):
+    assert config.normalize_database_url(raw) == expected

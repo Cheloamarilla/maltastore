@@ -14,6 +14,12 @@ router = APIRouter()
 templates = Jinja2Templates(directory="templates")
 
 
+@router.api_route("/health", methods=["GET", "HEAD"], response_class=JSONResponse)
+def health():
+    """Liveness probe for the external pinger: no database, no auth."""
+    return {"status": "ok"}
+
+
 @router.get("/", response_class=HTMLResponse)
 def home(request: Request, db: Session = Depends(get_db)):
     productos, talles_disponibles = build_catalog(db)

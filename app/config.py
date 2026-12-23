@@ -5,7 +5,16 @@ from collections.abc import Mapping
 
 logger = logging.getLogger("malta.config")
 
-DATABASE_URL = os.environ.get("DATABASE_URL", "sqlite:///./malta.db")
+def normalize_database_url(url: str) -> str:
+    """Render/Neon hand out postgres:// or postgresql://; SQLAlchemy would then look for psycopg2,
+    but this project ships psycopg 3, so pin the driver."""
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+psycopg://" + url[len(prefix):]
+    return url
+
+
+DATABASE_URL = normalize_database_url(os.environ.get("DATABASE_URL", "sqlite:///./malta.db"))
 APP_ENV = os.environ.get("APP_ENV", "dev")
 UPLOAD_DIR = os.environ.get("UPLOAD_DIR", "./uploads")
 MAX_UPLOAD_MB = int(os.environ.get("MAX_UPLOAD_MB", "8"))
