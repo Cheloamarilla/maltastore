@@ -9,8 +9,8 @@ Branch: feat/cms (continuing). Nothing here is verified on a real Render account
 - S4 "dale, vamos con esa" (implement docs/deploy-render-plan.md)
 
 ## Tasks
-- T1 S2 inline, test-first: GET /health | commit: pending
-- T2 S1 inline, test-first: normalize DATABASE_URL for psycopg3 | commit: pending
+- T1 S2 inline, test-first: GET /health | commit: 40f9881 (done, 374 tests)
+- T2 S1 inline, test-first: normalize DATABASE_URL for psycopg3 | commit: 40f9881 (done, 378 tests)
 - T3 S1 inline: run full suite against Postgres in Docker, fix differences | commit: pending
 - T4 S1 inline: Alembic baseline migration, run on deploy | commit: pending
 - T5 S1,S3 inline: storage adapters (S3-compatible), receipts private, photos public | commit: pending (Risk item 1/2: independent verify)
@@ -21,3 +21,5 @@ Branch: feat/cms (continuing). Nothing here is verified on a real Render account
 
 ## Log
 L1 "dale, vamos con esa" (after: "Guarda el plan para render en un .md para implementarlo cuando tenga tokens")
+
+Slice note: the T1-T2 commit sits on top of the already large feat/cms branch (7.5k lines since main); deliver the Render work as its own PR slice(s) starting after 40f9881.
