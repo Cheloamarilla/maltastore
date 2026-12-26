@@ -79,7 +79,7 @@ python -m pytest -q
 1. Creá la base en Neon y copiá la `DATABASE_URL` (`postgresql://...`; la app la adapta sola al driver psycopg 3).
 2. Creá el bucket **privado** en el almacenamiento (ej. Supabase Storage) y generá las credenciales S3 (endpoint, región, access key y secret). Verificar en el sitio oficial que el plan gratis no pida tarjeta.
 3. Subí el repo a GitHub. En Render: **New > Blueprint**, elegí el repo (usa `render.yaml`, plan `free`). Verificar en el sitio oficial que el Blueprint no pida tarjeta.
-4. Cargá a mano en el dashboard los valores que `render.yaml` deja con `sync: false`, más los secretos.
+4. Render te pide en el formulario los valores que `render.yaml` deja con `sync: false` (base, claves S3, admin). `SECRET_KEY` la genera Render sola.
 5. Esperá el deploy y abrí la URL `onrender.com`.
 
 El comando de arranque está en `render.yaml` (`uvicorn main:app --host 0.0.0.0 --port $PORT --no-proxy-headers`).
