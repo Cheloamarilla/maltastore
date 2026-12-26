@@ -3,17 +3,17 @@ import re
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, JSONResponse, Response
-from fastapi.templating import Jinja2Templates
 from sqlalchemy.orm import Session
 
 from app.db import get_db
 from app.services.catalog import build_catalog, inventory_rows
+from app.web import make_templates
 from app.storage import IMAGE_TYPES, ReceiptStorage, get_product_storage
 
 logger = logging.getLogger("malta.public")
 router = APIRouter()
 
-templates = Jinja2Templates(directory="templates")
+templates = make_templates()
 
 
 @router.api_route("/health", methods=["GET", "HEAD"], response_class=JSONResponse)

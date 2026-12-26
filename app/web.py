@@ -1,10 +1,25 @@
 """Shared helpers for server-rendered admin pages."""
 from fastapi import Request
 from fastapi.templating import Jinja2Templates
+from jinja2 import pass_context
 
 from app.security import csrf_token
 
-templates = Jinja2Templates(directory="templates")
+
+@pass_context
+def relative_url_for(context, name: str, /, **path_params) -> str:
+    """Path-only url_for. Starlette's default returns an absolute URL built from the request scheme, which
+    is http behind a TLS-terminating proxy, and browsers block such stylesheets as mixed content."""
+    return str(context["request"].app.url_path_for(name, **path_params))
+
+
+def make_templates() -> Jinja2Templates:
+    t = Jinja2Templates(directory="templates")
+    t.env.globals["url_for"] = relative_url_for
+    return t
+
+
+templates = make_templates()
 templates.env.globals["csrf_token"] = csrf_token
 
 
